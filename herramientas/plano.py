@@ -3,7 +3,7 @@ sin ambiente y sin textos, con colores de día y el encuadre exacto del juego (e
 Uso: python3 plano.py <lugar> [<lugar>...]  →  plano_<lugar>.png"""
 import asyncio,sys
 import os; sys.path.insert(0,os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'pruebas'))
-from comun import copia_con_gancho, servir, CHROME
+from comun import copia_con_gancho, servir, CHROME, pasar_titulo
 from playwright.async_api import async_playwright
 async def main(lugares):
     d=copia_con_gancho()
@@ -13,7 +13,8 @@ async def main(lugares):
         b=await pw.chromium.launch(executable_path=CHROME,args=['--no-sandbox'])
         for lid in lugares:
             pg=await (await b.new_context(viewport={'width':1120,'height':780},device_scale_factor=2)).new_page()
-            await pg.goto('http://localhost:8798/');await pg.wait_for_timeout(900);await pg.click('#avOk')
+            await pg.goto('http://localhost:8798/');await pg.wait_for_timeout(900);await pasar_titulo(pg)
+            if await pg.is_visible('#avOk'): await pg.click('#avOk')
             await pg.evaluate(f"""(()=>{{const L=T.LUGARES['{lid}'];const svg=T.svg;
               const mob=L.mobiliario().sort((a,b)=>a.z-b.z).map(o=>o.s).join('');
               let h=(L.suelo()+L.edificios()+mob).replace(/<text[\\s\\S]*?<\\/text>/g,'');
