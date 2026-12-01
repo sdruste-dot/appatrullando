@@ -572,7 +572,7 @@ const LUGARES={
    return L},
   fig:[[1.6,3.2],[12.4,3.3],[4.2,9.0],[9.8,9.0],[6.4,12.6],[14.8,12.8]],bombin:[[15.4,3.1],[1.4,9.1],[8.6,14.4]],gato:[1.2,-0.4,96]},
  /* v0.6: tercer lugar. Glorieta del hospital, turno de mañana. */
- hospital:{nombre:'Glorieta del hospital',fondo:'fondos/hospital.png',enFondo:['HOSPITAL','CAFETERÍA','H'],noche:false,turno:'mañana',manana:true,horas:['11:10','11:20','11:30'],
+ hospital:{nombre:'Glorieta del hospital',fondo:'fondos/hospital.jpg',color:true,noche:false,turno:'mañana',manana:true,horas:['11:10','11:20','11:30'],
   huecos:{portal_local:[[1.2,0.5],[3.2,0.5],[5.0,0.5]],parque:[[1.6,5.4],[3.8,7.6],[4.6,6.2]],plaza:[[7.6,5.6],[10.4,8.4]],terraza:[[13.4,7.0]],parada:[[6.0,11.0],[8.2,11.0],[10.4,11.0]],calzada:[[0.2,13.1],[4.4,13.1],[8.6,13.1],[12.2,13.1],[-2.2,13.1]]},
   suelo(){let s=poly([P(-2.5,0),P(0,0),P(0,12),P(-2.5,12)],'#ebe6da')+poly([P(0,0),P(16,0),P(16,12),P(0,12)],'#f3efe6');
    s+=poly([P(0.4,3.6),P(5.6,3.6),P(5.6,9.4),P(0.4,9.4)],'#eef0e6');
