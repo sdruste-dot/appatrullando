@@ -254,8 +254,8 @@ const LUGARES={
    [[9.0,12.6],[15.2,15.4],[8.6,16.0]].forEach(([x,y])=>L.push({z:x+y,s:tree(x,y)}));
    [[0.8,2.8],[8.0,2.8],[15.4,2.8],[0.8,13.0]].forEach(([x,y])=>L.push({z:x+y,s:farola(x,y)}));
    L.push({z:-0.2+15.2,s:contenedor(-0.6,14.8)});
+   L.push({z:-2.2+2.0+2.8,s:furgo(-2.2,2.0,'y')});L.push({z:-2.2+8.6+2.8,s:furgo(-2.2,8.6,'y')});
    return L},
-  ambiente(){return [{z:-2.2+2.0+2.8,s:furgo(-2.2,2.0,'y')},{z:-2.2+8.6+2.8,s:furgo(-2.2,8.6,'y')}]},
   fig:[[3.4,6.4],[8.6,6.6],[13.4,6.4],[4.6,10.2],[9.6,13.6],[14.0,15.2]],bombin:[[15.0,4.8],[2.8,15.2],[11.2,11.2]],gato:[6.2,-1.6,96]},
 
  patio:{obras:true,nombre:'Patio de manzana',noche:false,turno:'tarde',horas:['17:10','17:20','17:30'],
@@ -344,7 +344,7 @@ const LUGARES={
 
  rotonda:{obras:true,nombre:'Gran rotonda',noche:false,turno:'mañana',manana:true,horas:['08:40','08:50','09:00'],
   huecos:{rotonda:[[9.8,6.6],[6.6,9.6],[3.4,6.8],[6.2,3.6],[9.0,4.0],[4.0,9.0]],calzada:[[-2.4,7.3],[-2.4,5.6],[14.0,5.6],[14.0,7.3]],calzada_y:[[5.7,14.4],[7.3,14.4]],
-   cruce:[[0.6,6.4],[13.6,7.6],[7.2,14.0]],gasolinera:[[11.4,2.2],[13.4,2.2]],parada:[[1.6,10.6]],aparcamiento:[[10.0,10.2],[12.2,10.2],[14.4,10.2]],plaza:[[2.6,13.8],[12.6,15.2],[2.4,2.4]]},
+   cruce:[[0.6,6.4],[13.6,7.6],[7.2,14.0]],gasolinera:[[11.4,2.2],[13.4,2.2]],parada:[[1.6,10.6]],aparcamiento:[[10.55,10.0],[12.75,10.0],[14.95,10.0]],plaza:[[2.6,13.8],[12.6,15.2],[2.4,2.4]]},
   suelo(){let s=rect(-2.5,-2,16,16.6,'#ebe6da');
    s+=rect(-2.5,5.4,16,8.6,'#d9d3c6')+rect(5.4,-2,8.6,16.6,'#d9d3c6');
    s+=elipse(7,7,5.2,'#d9d3c6')+anillo(7,7,5.2,'stroke:#bfb7a5;stroke-width:2')+anillo(7,7,3.75,'stroke-dasharray:10 8');
@@ -370,8 +370,8 @@ const LUGARES={
    [[0.6,5.0],[13.6,9.0],[4.9,13.4],[9.0,0.4]].forEach(([x,y])=>L.push({z:x+y,s:semaforo(x,y)}));
    [[-1.6,11.6],[3.4,15.0],[-0.4,14.6]].forEach(([x,y])=>L.push({z:x+y,s:tree(x,y)}));
    [[-2.0,4.6],[4.6,4.4]].forEach(([x,y])=>L.push({z:x+y,s:farola(x,y)}));
+   [9.45,13.85].forEach(x=>L.push({z:x+10+2.4,s:cocheY(x,10.0)}));
    return L},
-  ambiente(){return [{z:10.2+12.4,s:cocheY(9.5,10.0)}]},
   fig:[[2.4,3.4],[-1.0,9.8],[3.0,12.0],[15.0,8.8],[12.0,13.6],[9.6,0.4]],bombin:[[4.0,15.8],[15.4,12.8],[-1.8,3.0]],gato:[1.0,-2.2,96]},
 
  subestacion:{obras:true,nombre:'Subestación y paso a nivel',noche:true,turno:'noche',horas:['23:20','23:30','23:40'],
@@ -454,8 +454,9 @@ const LUGARES={
    L.push({z:15.2+10.6,s:box(14.6,8.8,1.2,3.6,24,0,['#fff','#e4dfd3','#f0ece2'])});
    [[0.4,8.4],[14.4,13.2],[0.4,15.6]].forEach(([x,y])=>L.push({z:x+y,s:farola(x,y)}));
    [[3.2,1.0],[12.8,1.0]].forEach(([x,y])=>L.push({z:x+y,s:tree(x,y)}));
+   [[2.5,3.7],[14.5,3.7],[9.7,8.5],[3.7,10.9],[12.1,10.9]].forEach(([x,y])=>L.push({z:x+y+2.4,s:cocheY(x,y)}));
+   L.push({z:-1.2+1.4+2.8,s:furgo(-1.2,1.4,'y')});
    return L},
-  ambiente(){return [{z:2.6+3.6+2.4,s:cocheY(2.5,3.7)},{z:9.7+8.5+2.4,s:cocheY(9.7,8.5)},{z:3.7+10.9+2.4,s:cocheY(3.7,10.9)},{z:-1.2+1.4+2.8,s:furgo(-1.2,1.4,'y')}]},
   fig:[[8.4,1.2],[4.6,6.8],[11.6,6.8],[8.4,7.4],[6.0,13.8],[13.0,14.2]],bombin:[[15.2,14.4],[0.6,7.0],[11.2,1.2]],gato:[4.0,-3.0,80]},
 
  poligono:{obras:true,nombre:'Polígono industrial',noche:true,turno:'noche',horas:['01:10','01:20','01:30'],
@@ -480,8 +481,8 @@ const LUGARES={
    L.push({z:15.2+11.4,s:box(14.8,11.0,1.0,1.2,30,0,['#fff','#e4dfd3','#f0ece2'])});
    [[-1.0,1.2],[4.0,1.2],[9.0,1.2],[14.0,1.2],[2.0,8.4],[11.0,8.4]].forEach(([x,y])=>L.push({z:x+y,s:farola(x,y)}));
    [[0.4,13.4],[3.2,10.4],[7.8,15.4]].forEach(([x,y])=>L.push({z:x+y,s:arbusto(x,y)}));
+   L.push({z:12.2+14.6+1,s:car(11.8,14.4,{gris:1})});
    return L},
-  ambiente(){return [{z:12.2+14.6+1,s:car(11.8,14.4,{gris:1})}]},
   fig:[[3.0,8.4],[12.6,8.6],[2.4,12.0],[6.0,11.0],[12.4,12.0],[0.8,0.6]],bombin:[[15.4,8.4],[-1.6,8.4],[7.6,0.6]],gato:[3.0,-3.0,70]},
  estacion:{nombre:'Estación de autobuses',fondo:'fondos/estacion.png',noche:true,turno:'noche',horas:['23:50','00:00','00:10'],
   huecos:{parada:[[1.6,7.4],[6.6,7.4],[11.6,7.4],[10.2,8.2]],calzada:[[0.4,13.1],[4.4,13.1],[8.4,13.1],[12.4,13.1],[-2.1,13.1]],portal_local:[[3.4,0.5],[9.4,0.5],[6.4,0.5],[0.8,0.5]],terraza:[[13.2,1.9]],plaza:[[5,10.2],[10,10.4],[2.4,10.0],[7.6,10.2]],parque:[[14.6,9.6]]},
