@@ -205,7 +205,7 @@ const LUGARES={
  /* ===== v0.13 (01-12-2026): diez lugares nuevos, en obras (sin casos todavía). Topología propia cada uno (requisito 11).
     Convención de huecos: 'calzada' = coche a lo largo de x (car); 'calzada_y' y 'aparcamiento' = coche a lo largo de y (cocheY);
     'portal_x' = puerta en fachada que mira a +x. Los edificios solo van en los bordes del fondo, para que nadie quede detrás. ===== */
- bares:{obras:true,nombre:'Calle de bares',noche:true,turno:'madrugada',horas:['02:40','02:50','03:00'],
+ bares:{obras:true,fondo:'fondos/bares.jpg',color:true,nombre:'Calle de bares',noche:true,turno:'madrugada',horas:['02:40','02:50','03:00'],
   huecos:{portal_local:[[1.4,0.5],[3.8,0.5],[6.2,0.5],[8.6,0.5],[11.4,-1.5],[14,-1.5]],plaza:[[3.2,3.4],[6.8,3.6],[1.6,6.2],[9.4,7.8],[11.8,4.6],[10.4,2.6]],
    plazoleta:[[2.4,10.6],[5.8,11.8],[3.6,13.8],[7.6,13.4]],terraza:[[11.6,0.8]],calzada_y:[[14.3,6.2],[14.3,11.6]]},
   suelo(){let s=rect(-2.5,-2,16,16.6,'#ebe6da');
@@ -232,7 +232,7 @@ const LUGARES={
    return L},
   fig:[[3.6,3.0],[7.6,4.2],[2.6,7.4],[10.6,6.4],[4.4,10.8],[11.4,2.2]],bombin:[[12.4,9.8],[0.8,8.0],[6.0,15.6]],gato:[4.4,-1.6,100]},
 
- mercadillo:{obras:true,nombre:'Mercadillo en la calle comercial',noche:false,turno:'mañana',manana:true,horas:['10:20','10:30','10:40'],
+ mercadillo:{obras:true,fondo:'fondos/mercadillo.jpg',color:true,nombre:'Mercadillo en la calle comercial',noche:false,turno:'mañana',manana:true,horas:['10:20','10:30','10:40'],
   huecos:{puesto:[[2.4,5.0],[5.0,5.2],[7.4,5.0],[9.6,5.2],[12.0,5.0],[14.2,5.2],[3.0,10.4],[6.8,10.6],[10.6,10.2]],plaza:[[8.2,6.8],[12.6,6.8],[9.6,13.6],[14.6,13.4],[3.6,14.8]],
    portal_local:[[2.0,0.5],[5.6,0.5],[9.2,0.5],[12.8,0.5]],calzada_y:[[-1.9,5.6],[-1.9,11.8]]},
   suelo(){let s=rect(-2.5,-2,16,16.6,'#f3efe6');
@@ -258,7 +258,7 @@ const LUGARES={
    return L},
   fig:[[3.4,6.4],[8.6,6.6],[13.4,6.4],[4.6,10.2],[9.6,13.6],[14.0,15.2]],bombin:[[15.0,4.8],[2.8,15.2],[11.2,11.2]],gato:[6.2,-1.6,96]},
 
- patio:{obras:true,nombre:'Patio de manzana',noche:false,turno:'tarde',horas:['17:10','17:20','17:30'],
+ patio:{obras:true,fondo:'fondos/patio.jpg',color:true,nombre:'Patio de manzana',noche:false,turno:'tarde',horas:['17:10','17:20','17:30'],
   huecos:{portal_local:[[1.6,0.5],[4.2,0.5],[7.6,0.5],[10.4,0.5]],portal_x:[[0.5,4.6],[0.5,8.8]],patio:[[3.0,5.2],[6.4,4.6],[8.8,7.8],[3.6,9.8],[6.8,10.8],[10.2,4.6]],
    calzada_y:[[13.6,3.6],[13.6,9.0],[13.6,13.4]],plaza:[[4.2,14.4],[9.0,14.6],[12.0,1.2]]},
   suelo(){let s=rect(-2.5,-2,16,16.6,'#ebe6da');
@@ -287,7 +287,7 @@ const LUGARES={
    return L},
   fig:[[3.4,4.6],[7.6,6.4],[5.4,10.4],[2.6,1.2],[9.0,1.4],[8.0,14.2]],bombin:[[11.4,8.4],[1.6,11.4],[12.0,15.0]],gato:[5.0,-1.6,112]},
 
- cortes:{obras:true,nombre:'Explanada de las Cortes',noche:false,turno:'tarde',pal:'piedra',horas:['18:30','18:40','18:50'],
+ cortes:{obras:true,fondo:'fondos/cortes.jpg',color:true,nombre:'Explanada de las Cortes',noche:false,turno:'tarde',pal:'piedra',horas:['18:30','18:40','18:50'],
   huecos:{explanada:[[4.0,4.4],[7.0,4.6],[10.0,4.4],[3.6,7.8],[6.6,8.0],[9.6,7.8],[5.0,11.0],[8.4,11.2],[11.0,10.4]],parque:[[-0.4,6.6],[0.2,10.2]],
    portal_local:[[6.8,2.9]],calzada_y:[[14.0,3.2],[14.0,11.2]],parada:[[12.0,13.6]],plaza:[[4.0,14.6],[8.6,15.0]]},
   suelo(){let s=rect(-2.5,-2,16,16.6,'#ebe6da');
@@ -315,7 +315,7 @@ const LUGARES={
    return L},
   fig:[[3.0,5.6],[8.4,6.0],[11.0,8.6],[4.6,9.6],[7.4,12.0],[0.6,12.4]],bombin:[[12.2,10.2],[1.2,3.2],[9.6,15.6]],gato:[3.0,-2.4,92]},
 
- discoteca:{obras:true,nombre:'Interior de una discoteca',noche:true,turno:'madrugada',horas:['03:30','03:40','03:50'],
+ discoteca:{obras:true,fondo:'fondos/discoteca.jpg',color:true,nombre:'Interior de una discoteca',noche:true,turno:'madrugada',horas:['03:30','03:40','03:50'],
   huecos:{barra:[[2.4,2.6],[4.8,2.6],[7.2,2.6]],pista:[[5.4,5.6],[8.4,5.6],[6.8,7.6],[5.2,8.8],[9.4,8.6]],reservado:[[1.9,6.4],[1.9,9.8]],aseos:[[0.9,2.8]],
    salida:[[1.0,12.6]],entrada:[[14.2,12.8]],dj:[[12.6,3.6]],plaza:[[11.6,7.6],[12.4,10.4],[7.4,12.0]]},
   suelo(){let s=rect(0,0,16,14,'#e7e2d6');
@@ -342,7 +342,7 @@ const LUGARES={
    return L},
   fig:[[3.2,3.4],[6.0,6.4],[8.8,7.2],[7.0,9.0],[12.4,8.6],[9.6,12.4]],bombin:[[13.6,6.0],[2.8,11.4],[6.4,12.8]],gato:[14.6,0.6,10]},
 
- rotonda:{obras:true,nombre:'Gran rotonda',noche:false,turno:'mañana',manana:true,horas:['08:40','08:50','09:00'],
+ rotonda:{obras:true,fondo:'fondos/rotonda.jpg',color:true,nombre:'Gran rotonda',noche:false,turno:'mañana',manana:true,horas:['08:40','08:50','09:00'],
   huecos:{rotonda:[[9.8,6.6],[6.6,9.6],[3.4,6.8],[6.2,3.6],[9.0,4.0],[4.0,9.0]],calzada:[[-2.4,7.3],[-2.4,5.6],[14.0,5.6],[14.0,7.3]],calzada_y:[[5.7,14.4],[7.3,14.4]],
    cruce:[[0.6,6.4],[13.6,7.6],[7.2,14.0]],gasolinera:[[11.4,2.2],[13.4,2.2]],parada:[[1.6,10.6]],aparcamiento:[[10.55,10.0],[12.75,10.0],[14.95,10.0]],plaza:[[2.6,13.8],[12.6,15.2],[2.4,2.4]]},
   suelo(){let s=rect(-2.5,-2,16,16.6,'#ebe6da');
@@ -374,7 +374,7 @@ const LUGARES={
    return L},
   fig:[[2.4,3.4],[-1.0,9.8],[3.0,12.0],[15.0,8.8],[12.0,13.6],[9.6,0.4]],bombin:[[4.0,15.8],[15.4,12.8],[-1.8,3.0]],gato:[1.0,-2.2,96]},
 
- subestacion:{obras:true,nombre:'Subestación y paso a nivel',noche:true,turno:'noche',horas:['23:20','23:30','23:40'],
+ subestacion:{obras:true,fondo:'fondos/subestacion.jpg',color:true,nombre:'Subestación y paso a nivel',noche:true,turno:'noche',horas:['23:20','23:30','23:40'],
   huecos:{vias:[[1.6,5.4],[6.0,7.0],[14.0,5.4]],valla:[[3.0,4.1],[7.0,4.2]],paso:[[11.0,4.4],[11.4,7.8]],calzada_y:[[10.3,9.8],[11.6,13.0],[10.3,0.0]],
    descampado:[[1.6,11.0],[5.0,12.6],[3.0,15.0],[7.6,14.8]],anden:[[14.2,3.4]],plaza:[[14.0,12.2]]},
   suelo(){let s=rect(-2.5,-2,16,16.6,'#ebe6da');
@@ -404,7 +404,7 @@ const LUGARES={
    return L},
   fig:[[13.6,3.8],[14.6,11.0],[3.4,11.8],[6.6,15.6],[9.4,12.6],[15.2,6.4]],bombin:[[0.4,14.0],[13.4,15.6],[9.2,2.0]],gato:[-1.4,-2.6,46]},
 
- colegio:{obras:true,nombre:'Salida del colegio',noche:false,turno:'mediodía',horas:['13:50','14:00','14:10'],
+ colegio:{obras:true,fondo:'fondos/colegio.jpg',color:true,nombre:'Salida del colegio',noche:false,turno:'mediodía',horas:['13:50','14:00','14:10'],
   huecos:{puerta_colegio:[[6.6,4.2]],plaza:[[2.4,4.4],[10.6,4.4],[13.6,4.4],[3.0,9.2],[11.4,9.2]],calzada:[[0.2,5.5],[4.0,7.1],[9.6,5.5],[12.6,7.1],[-2.2,7.1]],
    parque:[[1.0,12.0],[4.4,13.6],[2.0,15.0]],patio:[[3.0,1.6],[10.6,1.8]],terraza:[[11.2,12.4]]},
   suelo(){let s=rect(-2.5,-2,16,16.6,'#ebe6da');
@@ -432,7 +432,7 @@ const LUGARES={
    return L},
   fig:[[3.0,4.4],[11.0,4.6],[2.6,9.4],[10.4,9.4],[3.2,13.0],[13.0,14.0]],bombin:[[15.4,9.2],[-1.6,9.4],[9.6,15.6]],gato:[10.4,-2.6,92]},
 
- aparcamiento:{obras:true,nombre:'Aparcamiento del centro comercial',noche:false,turno:'tarde',horas:['19:10','19:20','19:30'],
+ aparcamiento:{obras:true,fondo:'fondos/aparcamiento.jpg',color:true,nombre:'Aparcamiento del centro comercial',noche:false,turno:'tarde',horas:['19:10','19:20','19:30'],
   huecos:{aparcamiento:[[1.3,3.7],[4.9,3.7],[6.1,3.7],[10.9,3.7],[13.3,3.7],[1.3,8.5],[6.1,8.5],[12.1,8.5],[1.3,10.9],[7.3,10.9],[10.9,10.9]],
    calzada:[[0.4,6.3],[9.0,6.3],[3.6,13.5],[11.0,13.5],[2.0,2.1]],portal_local:[[7.6,0.5],[8.8,0.5]],carga:[[0.5,1.0]],plaza:[[12.4,1.0],[3.4,1.0],[14.6,12.8]]},
   suelo(){let s=rect(-2.5,-2,16,16.6,'#d9d3c6');
@@ -459,7 +459,7 @@ const LUGARES={
    return L},
   fig:[[8.4,1.2],[4.6,6.8],[11.6,6.8],[8.4,7.4],[6.0,13.8],[13.0,14.2]],bombin:[[15.2,14.4],[0.6,7.0],[11.2,1.2]],gato:[4.0,-3.0,80]},
 
- poligono:{obras:true,nombre:'Polígono industrial',noche:true,turno:'noche',horas:['01:10','01:20','01:30'],
+ poligono:{obras:true,fondo:'fondos/poligono.jpg',color:true,nombre:'Polígono industrial',noche:true,turno:'noche',horas:['01:10','01:20','01:30'],
   huecos:{calzada:[[0.0,1.85],[6.0,1.85],[11.0,1.85],[2.0,3.35],[8.4,3.35],[13.0,4.85],[3.4,4.85],[-2.0,6.35],[9.0,6.35]],portal_local:[[2.4,0.4],[6.0,0.4],[10.4,0.4],[13.6,0.4]],
    solar:[[1.4,11.0],[4.0,14.2],[6.8,10.8],[1.6,15.0]],chatarreria:[[11.0,11.0],[13.6,13.4]],plaza:[[4.0,8.2],[12.0,8.2]]},
   suelo(){let s=rect(-2.5,-2,16,16.6,'#ebe6da');
@@ -484,7 +484,7 @@ const LUGARES={
    L.push({z:12.2+14.6+1,s:car(11.8,14.4,{gris:1})});
    return L},
   fig:[[3.0,8.4],[12.6,8.6],[2.4,12.0],[6.0,11.0],[12.4,12.0],[0.8,0.6]],bombin:[[15.4,8.4],[-1.6,8.4],[7.6,0.6]],gato:[3.0,-3.0,70]},
- estacion:{nombre:'Estación de autobuses',fondo:'fondos/estacion.png',noche:true,turno:'noche',horas:['23:50','00:00','00:10'],
+ estacion:{nombre:'Estación de autobuses',fondo:'fondos/estacion.jpg',color:true,noche:true,turno:'noche',horas:['23:50','00:00','00:10'],
   huecos:{parada:[[1.6,7.4],[6.6,7.4],[11.6,7.4],[10.2,8.2]],calzada:[[0.4,13.1],[4.4,13.1],[8.4,13.1],[12.4,13.1],[-2.1,13.1]],portal_local:[[3.4,0.5],[9.4,0.5],[6.4,0.5],[0.8,0.5]],terraza:[[13.2,1.9]],plaza:[[5,10.2],[10,10.4],[2.4,10.0],[7.6,10.2]],parque:[[14.6,9.6]]},
   suelo(){let s=poly([P(-2.5,0),P(0,0),P(0,12),P(-2.5,12)],'#ebe6da')+poly([P(0,0),P(16,0),P(16,12),P(0,12)],'#f3efe6');
    for(let k=0;k<3;k++){const y0=5.6,x0=0.6+k*5;s+=poly([P(x0,y0),P(x0+4,y0),P(x0+4,y0+3.4),P(x0,y0+3.4)],'#e7e2d6');[0,1,2,3].forEach(d=>{s+=line(P(x0+d+0.5,y0),P(x0+d+0.5,y0+3.4),'stroke:#bfb7a5')})}
@@ -495,14 +495,14 @@ const LUGARES={
    s+=poly([P(3,0,0),P(4.2,0,0),P(4.2,0,30),P(3,0,30)],'#e4dfd3')+poly([P(9,0,0),P(10.2,0,0),P(10.2,0,24),P(9,0,24)],'#e4dfd3');
    s+=sign(1.2,0,58,'ESTACIÓN DE AUTOBUSES',13)+sign(9.2,0,30,'CAFETERÍA',9);return s},
   mobiliario(){const L=[];[[1.6,7.4],[6.6,7.4],[11.6,7.4]].forEach(([x,y],i)=>{L.push({z:x+y-1,s:marquesina(x-0.6,y-1.2,3.6)});const c=P(x+2.9,y-1.4,52);L.push({z:x+y-1,s:`<text x="${f1(c[0])}" y="${f1(c[1])}" font-size="9" font-weight="800">DÁRSENA ${i+1}</text>`})});
-   L.push({z:18.6,s:box(11.6,6,3.4,1.2,26,3,['#fff','#e4dfd3','#fff'])+wheels([[12,7.2],[14.6,7.2]])+[0.5,1.3,2.1,2.9].map(d=>poly([P(11.6+d,7.2,14),P(11.6+d+0.5,7.2,14),P(11.6+d+0.5,7.2,22),P(11.6+d,7.2,22)],'#f0ece2')).join('')});
+   L.push({z:29.1,s:car(12.9,13.9,{taxi:1})});L.push({z:18.6,s:box(11.6,6,3.4,1.2,26,3,['#fff','#e4dfd3','#fff'])+wheels([[12,7.2],[14.6,7.2]])+[0.5,1.3,2.1,2.9].map(d=>poly([P(11.6+d,7.2,14),P(11.6+d+0.5,7.2,14),P(11.6+d+0.5,7.2,22),P(11.6+d,7.2,22)],'#f0ece2')).join('')});
    [[13,1.4],[14.2,1.9]].forEach(([x,y])=>L.push({z:x+y,s:mesa(x,y)}));
    [[0.8,11.6],[15.2,11.4]].forEach(([x,y])=>L.push({z:x+y,s:farola(x,y)}));
    L.push({z:24.8,s:tree(15,10)});
    return L},
-  ambiente(){return [{z:29.1,s:car(12.9,13.9,{taxi:1})}]},
+
   fig:[[8.5,3.4],[12.6,4],[6,10.8],[2.2,10.6],[11,9.8],[14.6,3.6]],bombin:[[15.2,0.8],[0.6,10.4],[8,9.9]],gato:[4,-2.6,70]},
- rio:{nombre:'Paseo del río',fondo:'fondos/rio.png',noche:false,turno:'tarde',horas:['18:10','18:20','18:30'],
+ rio:{nombre:'Paseo del río',fondo:'fondos/rio.jpg',color:true,noche:false,turno:'tarde',horas:['18:10','18:20','18:30'],
   huecos:{parque:[[2.4,2.2],[6.6,2.4],[9.6,1.6],[4.2,3.0],[11.2,2.4]],plaza:[[4.4,8.6],[13,9],[1.8,9.4],[6.4,10.6],[11.6,8.6]],calzada:[[0.6,13.1],[5.4,13.1],[10.4,13.1],[-2.0,13.1],[8.0,13.1],[13.0,13.1]],terraza:[[8.6,8.8]],parada:[[14.2,11]],portal_local:[[12.2,0.5],[14.6,0.5],[13.4,0.6]]},
   suelo(){let s=poly([P(-2.5,0),P(0,0),P(0,12),P(-2.5,12)],'#ebe6da');
    s+=poly([P(0,0),P(16,0),P(16,4.3),P(0,4.3)],'#eef0e6');
@@ -534,7 +534,7 @@ const LUGARES={
     sin calle con tráfico delante; un recorrido peatonal cruza a media profundidad entre vallas policiales,
     fachadas pegadas a la calle e iglesia al fondo, placita con estatua delante a la derecha y calle lateral a la izquierda.
     El paso avanza entre pases: es AMBIENTE del lugar (no seleccionable), no mobiliario. */
- procesion:{fondo:'fondos/procesion.png',nombre:'Día de procesión en el casco viejo',noche:false,turno:'mediodía',pal:'piedra',horas:['12:40','12:50','13:00'],
+ procesion:{fondo:'fondos/procesion.jpg',color:true,nombre:'Día de procesión en el casco viejo',noche:false,turno:'mediodía',pal:'piedra',horas:['12:40','12:50','13:00'],
   huecos:{recorrido:[[-1.8,8.7],[0.6,8.7],[3.0,8.7],[5.4,8.7],[7.8,8.7],[10.2,8.7],[12.6,8.7]],monumento:[[12.2,12.4]],plaza:[[9.8,13.6],[14.6,14.4],[1.2,11.8],[6.0,12.2]]},
   suelo(){let s=poly([P(-2.5,-2),P(16,-2),P(16,16.6),P(-2.5,16.6)],'#ebe6da');
    s+=poly([P(-2.5,4.2),P(16,4.2),P(16,7.8),P(-2.5,7.8)],'#e4dfd3');
@@ -793,10 +793,13 @@ document.getElementById('tlab').addEventListener('click',e=>{const b=e.target.cl
 document.addEventListener('keydown',e=>{if(document.querySelector('.ov.show'))return;if(e.key==='ArrowRight'&&st.m<2)setM(st.m+1);if(e.key==='ArrowLeft'&&st.m>0)setM(st.m-1);if(e.key==='Escape'){st.sel=null;render();showPanel()}});
 function pendientes(did){const D=DISTRITOS.find(d=>d.id===did),p=progs[did];return D.ids.length-p.res.length-p.quem.length}
 const hallRes=did=>progs[did].res.filter(id=>!id.startsWith('S-')).length;
+/* v0.13 (decisión 18): lugares ya dibujados que aún no tienen casos. Se ven en la Comisaría y no se pueden patrullar. */
+function obrasHTML(){const L=Object.values(LUGARES).filter(l=>l.obras&&l.fondo);if(!L.length)return '';
+ return `<div class="mis obras"><h3>En obras</h3><p>Zonas de la ciudad que aún no tienen casos. Pronto habrá servicio.</p><div class="obrasg">${L.map(l=>`<figure><img src="${l.fondo}" alt="" loading="lazy"${l.noche?` style="filter:${FILTRO_NOCHE}"`:''}><figcaption>${esc(l.nombre)}<span>${esc(l.turno)}</span></figcaption></figure>`).join('')}</div></div>`}
 function menu(){if(!load(KAV,false))return aviso();const cola=load(KC,[]);
  document.getElementById('menuBody').innerHTML=`<h2>Comisaría</h2><p>Elige servicio.</p>`+
  DISTRITOS.map(D=>{const lug=LUGARES[D.lugar],p=progs[D.id],pend=pendientes(D.id);return `<div class="mis"><h3>${lug.nombre} · turno de ${lug.turno}</h3><p>${p.sup?'<strong>Superado.</strong> ':''}${pend>0?`Quedan <strong>${pend} pendientes</strong>.`:'Completado.'} Para superarlo: ${PASA} infracciones bien resueltas (llevas ${hallRes(D.id)}).</p><button class="btn" data-go="${D.id}">Patrullar</button></div>`}).join('')+
- `<div class="mis"><h3>Misión de rescate</h3><p>${cola.length?`Tu compañero está retenido por <strong>${cola.length} ${cola.length===1?'fallo':'fallos'}</strong>: ${cola.map(c=>esc(c.t)).join(' · ')}. Vuelven con otra escena.`:'Cola vacía: no hay nadie a quien rescatar.'}</p><button class="btn${cola.length?'':' ghost'}" id="goR"${cola.length?'':' disabled'}>Salir al rescate</button></div>
+ obrasHTML()+`<div class="mis"><h3>Misión de rescate</h3><p>${cola.length?`Tu compañero está retenido por <strong>${cola.length} ${cola.length===1?'fallo':'fallos'}</strong>: ${cola.map(c=>esc(c.t)).join(' · ')}. Vuelven con otra escena.`:'Cola vacía: no hay nadie a quien rescatar.'}</p><button class="btn${cola.length?'':' ghost'}" id="goR"${cola.length?'':' disabled'}>Salir al rescate</button></div>
  <details><summary>Cómo se juega</summary><ul><li>Tres pases: muévete entre ellos con el deslizador. Si seleccionas a alguien y cambias de pase, su rastro aparece en rojo.</li><li>Investiga a quien quieras, sin límite: la ficha te da lo que se oye, se ve o dice la central.</li><li>Sello de infracción → expediente. Sello «sin infracción LOPSC» → para lo que parece y no es.</li><li>Un hecho instantáneo se sella en el pase en que ocurre.</li><li>Puedes cerrar el servicio cuando quieras, con un solo caso: la corrección llega al cerrar. Para superar un distrito hacen falta ${PASA} infracciones bien resueltas, sumando patrullas; los señuelos no cuentan.</li><li>«← Comisaría» abandona la patrulla sin corregir nada.</li></ul></details>
  <div class="foot"><button class="opt" id="goSync">Sincronizar con otro dispositivo</button><button class="opt" id="goAviso">Aviso</button><button class="opt" id="wipe">Borrar todo el progreso</button><button class="opt" id="goUpd">Buscar actualizaciones</button><span class="ver">${esc(self.APP_NAME||'')} <span class="vnum">${self.APP_VER?'v'+esc(self.APP_VER):''}</span> · © 2026 ${esc(self.APP_AUTHOR||'')} · CC BY-NC 4.0</span></div>`;
  document.getElementById('goSync').onclick=syncView;document.getElementById('goUpd').onclick=buscarUpd;document.getElementById('goAviso').onclick=aviso;
@@ -808,7 +811,11 @@ function menu(){if(!load(KAV,false))return aviso();const cola=load(KC,[]);
    mobiliario, que ya vienen dibujados en ella. Encima solo se conservan los rótulos de texto del lugar (las IA de imagen
    escriben mal los textos), en su posición exacta. La imagen es PNG con transparencia: línea opaca, blanco transparente. */
 const TEXTOS=(s,fuera=[])=>(s.match(/<text[\s\S]*?<\/text>/g)||[]).filter(t=>!fuera.includes(t.replace(/<[^>]+>/g,''))).join('');
+/* v0.13 (decisión 19): fondo a color. JPG opaco que ya trae sus letreros, vehículos fijos y attrezzo: el motor no pone
+   rótulos encima. De noche se oscurece con un filtro (los figurantes ya cambian de paleta por su cuenta). */
+const FILTRO_NOCHE='brightness(.38) saturate(.75) hue-rotate(-12deg)';
 function estatico(lug){if(!lug.fondo)return lug.suelo()+lug.edificios();
+ if(lug.color)return `<image href="${lug.fondo}" x="0" y="0" width="1120" height="780" preserveAspectRatio="none"${lug.noche?` style="filter:${FILTRO_NOCHE}"`:''}/>`;
  return `<image href="${lug.fondo}" x="0" y="0" width="1120" height="780" preserveAspectRatio="none"/>`+TEXTOS(lug.suelo()+lug.edificios()+lug.mobiliario().map(o=>o.s).join(''),lug.enFondo)}
 function start(tipo,did){const mis=buildMission(tipo,did);st={mis,m:0,rev:{},exp:{},sel:null,closed:false,STATIC:estatico(mis.lug)};st.figs=figuracion(mis.seed,mis.lug);
  document.getElementById('menu').classList.remove('show');render();showPanel();fitVB()}

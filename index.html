@@ -149,6 +149,12 @@ details{margin:6px 0 12px}summary{cursor:pointer;font-weight:700}
 #title .go:active{transform:translate(2px,2px)}
 #title .tfoot .vnum:not(:empty)::after{content:' · '}
 #title .tfoot{display:block;margin:0;position:absolute;left:0;right:0;bottom:0;padding-top:26px!important;padding-bottom:max(10px,env(safe-area-inset-bottom))!important;background:linear-gradient(rgba(243,239,230,0),#f3efe6 55%);text-align:center;font:500 11.5px/1.5 'Archivo Narrow',sans-serif;color:#5e584e;padding:0 16px}
+.obras .obrasg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+.obras figure{margin:0;border:2px solid var(--ink);background:#fff;position:relative}
+.obras img{display:block;width:100%;aspect-ratio:10/7;object-fit:cover}
+.obras figcaption{font:700 13px/1.2 'Archivo Narrow',sans-serif;padding:6px 8px;border-top:2px solid var(--ink);color:#161616;background:#fbf9f4}
+.obras figcaption span{display:block;font-weight:500;color:#5e584e}
+.obras figure::after{content:'EN OBRAS';position:absolute;top:8px;left:-2px;background:#efe3b0;color:#161616;font:800 10px 'Archivo Narrow',sans-serif;letter-spacing:.12em;padding:3px 7px;border:2px solid #161616}
 </style>
 
 </head>
