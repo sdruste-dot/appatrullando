@@ -1064,13 +1064,13 @@ const hallRes=did=>progs[did].res.filter(id=>!id.startsWith('S-')).length;
 /* v0.13 (decisión 18): lugares ya dibujados que aún no tienen casos. Se ven en la Comisaría y no se pueden patrullar. */
 /* v0.14-0.15 (decisión 20): seis barrios de cuatro escenarios y la comisaría, en el mapa de la ciudad. */
 const BARRIOS=[
- {id:'casco',nombre:'Casco Viejo',z:[5,10,9,12],h:42,desc:'Calles estrechas, bares hasta tarde y procesiones. Ocio nocturno y vida de vecindario.'},
- {id:'ribera',nombre:'La Ribera',z:[0,12,3.4,5.4],h:30,desc:'El paseo del río, el mercadillo y los puentes. Espacio público, venta ambulante y tráfico de avenida.'},
- {id:'ensanche',nombre:'El Ensanche',z:[0,4.6,5.8,12],h:46,desc:'Estación, hospital, colegio y la gran rotonda. Tráfico, servicios públicos y menores.'},
- {id:'extrarradio',nombre:'Extrarradio',z:[6.2,12,0,3],h:62,desc:'Polígono, subestación, aparcamientos y punto limpio. Naves, infraestructuras y lo que pasa cuando no mira nadie.'},
- {id:'parque_norte',nombre:'Parque Norte',z:[0,5.8,0,3],h:56,desc:'Estadio, feria, parque grande y piscina. Ocio de masas, espectáculos y animales.'},
- {id:'barrio_nuevo',nombre:'Barrio Nuevo',z:[5,12,5.8,8.6],h:84,desc:'Obras, vados, comercios de esquina y la explanada de las Cortes, donde se convocan concentraciones.'}];
-const COMISARIA={id:'comisaria',nombre:'Comisaría',z:[10.4,12,9,12],h:44,desc:'Tu base. Desde aquí sales al rescate de tu compañero, sincronizas el progreso y consultas los avisos.'};
+ {id:'casco',nombre:'Casco Viejo',z:[5,10,9,12],desc:'Calles estrechas, bares hasta tarde y procesiones. Ocio nocturno y vida de vecindario.'},
+ {id:'ribera',nombre:'La Ribera',z:[0,12,3.4,5.4],desc:'El paseo del río, el mercadillo y los puentes. Espacio público, venta ambulante y tráfico de avenida.'},
+ {id:'ensanche',nombre:'El Ensanche',z:[0,4.6,5.8,12],desc:'Estación, hospital, colegio y la gran rotonda. Tráfico, servicios públicos y menores.'},
+ {id:'extrarradio',nombre:'Extrarradio',z:[6.2,12,0,3],desc:'Polígono, subestación, aparcamientos y punto limpio. Naves, infraestructuras y lo que pasa cuando no mira nadie.'},
+ {id:'parque_norte',nombre:'Parque Norte',z:[0,5.8,0,3],desc:'Estadio, feria, parque grande y piscina. Ocio de masas, espectáculos y animales.'},
+ {id:'barrio_nuevo',nombre:'Barrio Nuevo',z:[5,12,5.8,8.6],desc:'Obras, vados, comercios de esquina y la explanada de las Cortes, donde se convocan concentraciones.'}];
+const COMISARIA={id:'comisaria',nombre:'Comisaría',z:[10.4,12,9,12],desc:'Tu base. Desde aquí sales al rescate de tu compañero, sincronizas el progreso y consultas los avisos.'};
 /* v0.15 (decisión 20): estrellas por hitos, calculadas a partir del progreso (no se guardan aparte, así que la
    sincronización ya las lleva). Por escenario: una al superarlo y otra al completarlo (nada pendiente y ningún fallo
    suyo en la cola). Por barrio: una más al vencer al jefe (todavía no existe). */
@@ -1083,18 +1083,19 @@ const casosBarrio=bid=>lugaresDe(bid).reduce((a,l)=>{const D=distOf(l);return a+
 const estrellasTxt=(n,max)=>`<span class="stars" aria-label="${n} de ${max} estrellas">${'★'.repeat(n)}<span class="e">${'☆'.repeat(max-n)}</span></span>`;
 /* ---------- v0.15: mapa de la ciudad ---------- */
 /* La imagen del mapa sigue el plano de zonas de herramientas/mapa (rejilla u,v de 0 a 12). Cada barrio es una capa
-   recortada por su huella, alargada hacia arriba `h` píxeles para no cortar sus edificios altos. */
+   recortada con su máscara (fondos/mapa/<barrio>.png): solo sus manzanas y lo que se alza sobre ellas, nunca las calles.
+   Las máscaras salen de herramientas/mapa/corte.py y cortes.json (calles por color + correcciones a mano). La zona de la
+   rejilla queda solo como área de toque. */
 const MS=1264/2400,MP=(u,v)=>[(1200+(u-v)*96)*MS,(230+(u+v)*48)*MS];
 function huella(z){const [u0,u1,v0,v1]=z;return [MP(u0,v1),MP(u1,v1),MP(u1,v0),MP(u0,v0)]}/* izquierda, abajo, derecha, arriba */
-function recorte(b){const [L,B,R,T]=huella(b.z),h=b.h;return [L,B,R,[R[0],R[1]-h],[T[0],T[1]-h],[L[0],L[1]-h]]}
 let selB=null;
 function mapa(){if(!load(KAV,false))return aviso(mapa);
  document.getElementById('menu').classList.remove('show');
  const Z=[...BARRIOS,COMISARIA];const sat=b=>{if(b===COMISARIA)return 1;const e=estrellasBarrio(b.id);return .12+.88*e.n/e.max};
  const orden=Z.slice().sort((a,b)=>(a.z[0]+a.z[2])-(b.z[0]+b.z[2]));/* de atrás adelante */
  let defs=`<filter id="mbase"><feColorMatrix type="saturate" values=".12"/></filter>`,capas='',rot='';
- orden.forEach(b=>{const s=sat(b);defs+=`<clipPath id="mc-${b.id}"><polygon points="${pts(recorte(b))}"/></clipPath><filter id="ms-${b.id}"><feColorMatrix type="saturate" values="${f1(s*100)/100}"/></filter>`;
-  capas+=`<g class="mb" data-b="${b.id}"><polygon class="hole" points="${pts(huella(b.z))}"/><g class="lift"><image href="fondos/ciudad.jpg" width="1264" height="848" clip-path="url(#mc-${b.id})" filter="url(#ms-${b.id})"/><polygon class="hitz" points="${pts(recorte(b))}"/></g></g>`;
+ orden.forEach(b=>{const s=sat(b);defs+=`<mask id="mk-${b.id}" maskUnits="userSpaceOnUse" x="0" y="0" width="1264" height="848"><image href="fondos/mapa/${b.id}.png" width="1264" height="848"/></mask><filter id="ms-${b.id}"><feColorMatrix type="saturate" values="${f1(s*100)/100}"/></filter>`;
+  capas+=`<g class="mb" data-b="${b.id}"><rect class="hole" width="1264" height="848" mask="url(#mk-${b.id})"/><g class="lift"><g mask="url(#mk-${b.id})"><image href="fondos/ciudad.jpg" width="1264" height="848" filter="url(#ms-${b.id})"/></g></g><polygon class="hitz" points="${pts(huella(b.z))}"/></g>`;
   const [u0,u1,v0,v1]=b.z,c=MP((u0+u1)/2,(v0+v1)/2);
   rot+=`<g class="ml" data-b="${b.id}" transform="translate(${f1(c[0])},${f1(c[1])})"><g class="mlin"><rect x="${-b.nombre.length*5.4-12}" y="-15" width="${b.nombre.length*10.8+24}" height="30" rx="3"/><text y="6" text-anchor="middle">${esc(b.nombre)}</text></g></g>`});
  const c=document.getElementById('city');
