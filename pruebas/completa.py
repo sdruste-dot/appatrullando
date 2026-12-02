@@ -7,7 +7,7 @@ Qué comprueba:
   1. App: aviso de primera apertura con licencia, pie del menú, ninguna petición externa,
      modo sin conexión (con la red cortada carga menú y escena).
   2. Sincronización: exportar, importar en otro «dispositivo», no duplicar, rechazar códigos ajenos.
-  3. Patrulla: «← Comisaría» con y sin sellos, investigación sin límite.
+  3. Patrulla: «← Volver» con y sin sellos, investigación sin límite.
   4. Resolución completa: en todos los distritos del juego, en escritorio y en móvil, cada viñeta se sella en su
      pase con un clic real, se rellena el expediente con los botones y se cierra el servicio.
      Todas tienen que salir correctas. En móvil, si una persona queda fuera del encuadre de lectura,
@@ -28,7 +28,7 @@ async def nueva(b, w, h):
     ctx = await b.new_context(viewport={'width': w, 'height': h})
     pg = await ctx.new_page()
     pg.errores = []
-    pg.on('pageerror', lambda e: pg.errores.append(str(e)))
+    pg.on('pageerror', lambda e: pg.errores.append(str(e) + ' @ ' + (e.stack or '')[:400]))
     return ctx, pg
 
 
@@ -40,7 +40,15 @@ async def entrar(pg):
         await pg.click('#avOk')
 
 
+async def comisaria(pg):
+    await pg.evaluate("T.comisaria()")
+    await pg.wait_for_timeout(200)
+
+
 async def distrito(pg, did):
+    # v0.15: los escenarios se patrullan desde la pantalla de su barrio
+    await pg.evaluate(f"T.barrio(T.LUGARES[T.DISTRITOS.find(d=>d.id==='{did}').lugar].barrio)")
+    await pg.wait_for_timeout(150)
     await pg.evaluate(f"document.querySelector('[data-go={did}]').click()")
     await pg.wait_for_timeout(500)
 
@@ -58,14 +66,18 @@ async def prueba_app(b):
     await pg.goto(U)
     await pg.wait_for_timeout(1500)
     tit = await pg.inner_text('#title') if await pg.is_visible('#title') else ''
-    R.ok('Iniciar partida' in tit and 'supuestos prácticos' in tit.lower() and 'CC BY-NC 4.0' in tit, 'pantalla de título con «Iniciar partida» y licencia')
+    R.ok('Conquista la ciudad' in tit and 'supuestos prácticos' in tit.lower() and 'CC BY-NC 4.0' in tit, 'pantalla de título con «Conquista la ciudad» y licencia')
     await pasar_titulo(pg)
     txt = await pg.inner_text('#menuBody')
     R.ok(await pg.is_visible('#avOk') and 'CC BY-NC 4.0' in txt, 'aviso de primera apertura con licencia')
     await pg.click('#avOk')
+    await pg.wait_for_timeout(300)
+    R.ok(await pg.is_visible('#cmap') and await pg.locator('#cmap .mb').count() == 7, 'tras el aviso, el mapa con seis barrios y la comisaría')
     await pg.reload()
     await pg.wait_for_timeout(1500)
     await pasar_titulo(pg)
+    R.ok(await pg.is_visible('#cmap'), 'el título lleva al mapa')
+    await comisaria(pg)
     pie = await pg.inner_text('.foot .ver')
     R.ok('CC BY-NC 4.0' in pie and ' v' in pie, f'pie del menú: {pie}')
     R.ok(not ext, f'ninguna petición a servidores externos {ext[:3] if ext else ""}')
@@ -74,7 +86,7 @@ async def prueba_app(b):
     await pg.reload()
     await pg.wait_for_timeout(1500)
     await pasar_titulo(pg)
-    R.ok(await pg.is_visible('#menuBody'), 'sin conexión: carga el menú')
+    R.ok(await pg.is_visible('#cmap') and await pg.evaluate("document.querySelector('#cmap image').href.baseVal") == 'fondos/ciudad.jpg', 'sin conexión: carga el mapa')
     await distrito(pg, 'rio')
     R.ok(await pg.evaluate("document.querySelectorAll('#scene [data-k]').length") > 0, 'sin conexión: carga la escena')
     fondos = await pg.evaluate("Promise.all(Object.values(T.LUGARES).filter(l=>l.fondo).map(l=>fetch(l.fondo).then(r=>l.fondo+':'+r.status).catch(()=>l.fondo+':falla')))")
@@ -93,6 +105,7 @@ async def prueba_sync(b):
     await a.reload()
     await a.wait_for_timeout(1000)
     await pasar_titulo(a)
+    await comisaria(a)
     await a.click('#goSync')
     codigo = await a.input_value('#syOut')
     R.ok(codigo.startswith('INV1.'), 'exporta un código INV1.')
@@ -102,6 +115,7 @@ async def prueba_sync(b):
     await q.reload()
     await q.wait_for_timeout(1000)
     await pasar_titulo(q)
+    await comisaria(q)
     await q.click('#goSync')
     await q.fill('#syIn', codigo)
     await q.click('#syGo')
@@ -122,10 +136,29 @@ async def prueba_patrulla(b):
     print('\n3. Patrulla')
     ctx, pg = await nueva(b, 1300, 850)
     await entrar(pg)
+    # v0.15: mapa → ficha del barrio → pantalla del barrio, con clics reales
+    c = await pg.evaluate("(()=>{const r=document.querySelector('#cmap .mb[data-b=ensanche] .hole').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()")
+    await pg.mouse.click(*c)
+    await pg.wait_for_timeout(300)
+    ficha = await pg.inner_text('#ccard')
+    R.ok('El Ensanche' in ficha and await pg.locator('#cmap .mb.up[data-b=ensanche]').count() == 1, 'tocar un barrio lo eleva y abre su ficha')
+    await pg.click('#cGo')
+    await pg.wait_for_timeout(200)
+    R.ok(not await pg.is_visible('#cmap') and await pg.locator('#menuBody [data-go=hospital]').count() == 1 and await pg.locator('#menuBody .obra').count() == 2,
+         'pantalla del barrio: dos escenarios con casos y dos en obras')
+    await pg.click('#toMap')
+    await pg.wait_for_timeout(200)
+    R.ok(await pg.is_visible('#cmap'), '«← Mapa» vuelve al mapa')
+    c = await pg.evaluate("(()=>{const r=document.querySelector('#cmap .mb[data-b=comisaria] .hole').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()")
+    await pg.mouse.click(*c)
+    await pg.wait_for_timeout(300)
+    await pg.click('#cGo')
+    await pg.wait_for_timeout(200)
+    R.ok(await pg.is_visible('#goR') and await pg.is_visible('#goSync'), 'la comisaría del mapa abre rescate y sincronización')
     await distrito(pg, 'hospital')
     await pg.click('#back')
     await pg.wait_for_timeout(200)
-    R.ok(await pg.is_visible('#menuBody'), '«← Comisaría» sin sellos vuelve directamente')
+    R.ok(await pg.is_visible('#menuBody') and await pg.locator('[data-go=hospital]').count() == 1, '«← Volver» sin sellos vuelve directamente al barrio')
     await distrito(pg, 'hospital')
     ks = await pg.evaluate("[...new Set([...document.querySelectorAll('#scene [data-k]')].map(e=>e.dataset.k))]")
     hechas = 0
@@ -145,7 +178,7 @@ async def prueba_patrulla(b):
         await pg.click('#sealSin')
     await pg.click('#back')
     await pg.wait_for_timeout(200)
-    R.ok(await pg.is_visible('#abn'), '«← Comisaría» con sellos pide confirmación')
+    R.ok(await pg.is_visible('#abn'), '«← Volver» con sellos pide confirmación')
     R.ok(not pg.errores, 'sin errores JS')
     await ctx.close()
 
@@ -204,6 +237,8 @@ async def prueba_resolucion(b, w, h):
         await pg.wait_for_timeout(300)
         res = await pg.inner_text('#resBody')
         n = len(await pg.evaluate('Object.keys(T.st.exp)'))
+        lug = await pg.evaluate(f"T.DISTRITOS.find(d=>d.id==='{did}').lugar")
+        R.ok(await pg.evaluate(f"T.estrellasLugar('{lug}')") == 2, f'{did}: dos estrellas al superarlo y completarlo')
         R.ok(not problemas and n == len(items) and 'Errores de este servicio' not in res,
              f'{did}: {n} de {len(items)} viñetas selladas y resueltas, todas correctas' + (f' · {problemas}' if problemas else ''))
     R.ok(not pg.errores, f'sin errores JS {pg.errores[:2]}')

@@ -4,13 +4,13 @@
    «Hay una versión nueva»; al aceptarla, se activa y se recarga.
    LA VERSIÓN VIVE AQUÍ, y solo aquí: el navegador solo detecta una versión nueva si cambia
    este archivo, así que cada publicación tiene que cambiar esta línea. */
-const VER = '0.14.0';
+const VER = '0.15.0';
 const CACHE = 'appatrullando-' + VER;
 const ASSETS = [
   './', 'index.html', 'engine.js', 'version.js', 'dlc/lopsc.json', 'manifest.webmanifest',
   'fonts/archivo-latin-400-normal.woff2', 'fonts/archivo-latin-600-normal.woff2', 'fonts/archivo-latin-800-normal.woff2',
   'fonts/archivo-narrow-latin-500-normal.woff2', 'fonts/archivo-narrow-latin-700-normal.woff2',
-  'fondos/titulo.jpg','fondos/puente.jpg','fondos/residuos.jpg','fondos/estadio.jpg','fondos/feria.jpg','fondos/parque.jpg','fondos/piscina.jpg','fondos/obras_calle.jpg','fondos/garaje.jpg','fondos/esquina.jpg','fondos/avenida.jpg','fondos/comisaria.jpg','fondos/hospital.jpg',
+  'fondos/titulo.jpg', 'fondos/ciudad.jpg','fondos/puente.jpg','fondos/residuos.jpg','fondos/estadio.jpg','fondos/feria.jpg','fondos/parque.jpg','fondos/piscina.jpg','fondos/obras_calle.jpg','fondos/garaje.jpg','fondos/esquina.jpg','fondos/avenida.jpg','fondos/comisaria.jpg','fondos/hospital.jpg',
   'fondos/bares.jpg','fondos/mercadillo.jpg','fondos/patio.jpg','fondos/cortes.jpg','fondos/discoteca.jpg','fondos/rotonda.jpg','fondos/subestacion.jpg','fondos/colegio.jpg','fondos/aparcamiento.jpg','fondos/poligono.jpg','fondos/estacion.jpg','fondos/rio.jpg','fondos/procesion.jpg',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/favicon-32.png'
 ];

@@ -9,7 +9,7 @@ Recuerda: el navegador solo detecta una versión nueva si cambia sw.js (const VE
 """
 import asyncio, sys, os, shutil
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from comun import pasar_titulo, copia_con_gancho, version_git, servir, Informe, RAIZ, CHROME
+from comun import pasar_titulo, pie, copia_con_gancho, version_git, servir, Informe, RAIZ, CHROME
 from playwright.async_api import async_playwright
 
 PUERTO = 8791
@@ -47,7 +47,7 @@ async def main():
         await pg.reload()
         await pg.wait_for_timeout(1500)
         await pasar_titulo(pg)
-        print('Instalada la versión anterior:', await pg.inner_text('.foot .ver'))
+        print('Instalada la versión anterior:', await pie(pg))
         vaciar_y_copiar(nueva, sirve)
         await pg.reload()
         await pg.wait_for_timeout(1500)
@@ -64,13 +64,13 @@ async def main():
             if await pg.is_visible('#avOk'):
                 await pg.click('#avOk')
             await pg.wait_for_timeout(600)
-            pie = await pg.inner_text('.foot .ver')
-            R.ok('v' + ver_actual in pie, f'tras «Actualizar» queda en v{ver_actual}: {pie}')
+            texto_pie = await pie(pg)
+            R.ok('v' + ver_actual in texto_pie, f'tras «Actualizar» queda en v{ver_actual}: {texto_pie}')
             await ctx.set_offline(True)
             await pg.reload()
             await pg.wait_for_timeout(1500)
             await pasar_titulo(pg)
-            R.ok('v' + ver_actual in await pg.inner_text('.foot .ver'), 'sin conexión sigue en la versión nueva')
+            R.ok('v' + ver_actual in await pie(pg), 'sin conexión sigue en la versión nueva')
         R.ok(not err, f'sin errores JS {err[:2]}')
         await b.close()
     srv.shutdown()

@@ -156,6 +156,44 @@ details{margin:6px 0 12px}summary{cursor:pointer;font-weight:700}
 .obras figcaption{font:700 13px/1.2 'Archivo Narrow',sans-serif;padding:6px 8px;border-top:2px solid var(--ink);color:#161616;background:#fbf9f4}
 .obras figcaption span{display:block;font-weight:500;color:#5e584e}
 .obras figure::after{content:'EN OBRAS';position:absolute;top:8px;left:-2px;background:#efe3b0;color:#161616;font:800 10px 'Archivo Narrow',sans-serif;letter-spacing:.12em;padding:3px 7px;border:2px solid #161616}
+/* v0.15: mapa de la ciudad, pantalla de barrio y estrellas. */
+#city{position:fixed;inset:0;z-index:22;background:var(--paper);color:#161616;display:none;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+#city.show{display:flex}
+#city .chead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:0 4px 6px}
+#city .chead h2{margin:0;font:800 clamp(22px,4vw,30px)/1 Archivo,sans-serif}
+#city .chead h2 .r{color:#c8102e}
+#city .chead p{margin:0;font:600 13px 'Archivo Narrow',sans-serif;color:#5e584e;letter-spacing:.08em;text-transform:uppercase}
+#city .cwrap{flex:1;min-height:0;display:flex;gap:14px;align-items:stretch}
+#cmap{flex:1;min-width:0;width:100%;height:100%;mix-blend-mode:multiply;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#ccard{width:300px;flex:none;align-self:center;background:#fbf9f4;border:2.5px solid #161616;box-shadow:5px 5px 0 #161616;padding:16px 18px;border-radius:3px}
+#ccard h3{margin:0 0 8px;font:800 22px/1.05 Archivo,sans-serif}
+#ccard p{margin:0 0 10px}
+#ccard .hint{color:#5e584e}
+#cmap .mb{cursor:pointer}
+#cmap .lift{transition:transform .2s ease}
+#cmap .hole{fill:#2a2620;opacity:0;transition:opacity .2s}
+#cmap .hitz{fill:transparent}
+#cmap .mb.hov .lift,#cmap .mb.up .lift{transform:translateY(-18px)}
+#cmap .mb.hov .hole,#cmap .mb.up .hole{opacity:.5}
+#cmap .ml{pointer-events:none}
+#cmap .mlin{transition:transform .2s ease}
+#cmap .ml.hov .mlin,#cmap .ml.up .mlin{transform:translateY(-18px)}
+#cmap .ml rect{fill:#fbf9f4;stroke:#161616;stroke-width:2}
+#cmap .ml text{font:800 17px Archivo,sans-serif;fill:#161616}
+#cmap .ml.up rect{fill:#161616}#cmap .ml.up text{fill:#fbf9f4}
+@media (max-width:820px),(max-aspect-ratio:5/4){#city .cwrap{flex-direction:column;gap:10px}#cmap{flex:none;height:calc((100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right))*676/1245);max-height:60dvh}#ccard{width:auto;align-self:stretch;overflow:auto;min-height:0}}
+.stars{color:#b0861c;font-size:19px;letter-spacing:.06em;white-space:nowrap}.stars .e{color:#c4bba8}
+.bar{margin:-6px 0 10px}
+.esc{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:14px 0}
+.esc figure{margin:0;border:2px solid var(--ink);background:#fbf9f4;position:relative;color:#161616}
+.esc img{display:block;width:100%;aspect-ratio:10/7;object-fit:cover}
+.esc figcaption{font:700 15px/1.2 Archivo,sans-serif;padding:8px 10px 10px;border-top:2px solid var(--ink)}
+.esc figcaption>span:not(.stars){display:block;font:500 13px/1.35 'Archivo Narrow',sans-serif;color:#5e584e;margin:2px 0 4px}
+.esc figcaption .stars{display:block;margin:2px 0}
+.esc figcaption .btn{margin-top:6px}
+.esc .obra::after{content:'EN OBRAS';position:absolute;top:8px;left:-2px;background:#efe3b0;color:#161616;font:800 10px 'Archivo Narrow',sans-serif;letter-spacing:.12em;padding:3px 7px;border:2px solid #161616}
+.esc .obra img{filter:saturate(.35)}
+.mis.jefe{border-style:dashed;opacity:.85}
 </style>
 
 </head>
@@ -165,7 +203,7 @@ details{margin:6px 0 12px}summary{cursor:pointer;font-weight:700}
  <div class="cartel">
   <h1><span class="r">APP</span>atrullando<small>la <span class="r">Z</span>iudad</small></h1>
   <p class="sub">Supuestos prácticos</p>
-  <button class="go" id="goStart" disabled>Iniciar partida</button>
+  <button class="go" id="goStart" disabled>Conquista la ciudad</button>
  </div>
  <div class="tfoot foot"><span class="vnum"></span>© 2026 <span id="tAut">sdruste-dot</span> · CC BY-NC 4.0 · Herramienta no oficial</div>
 </div>
@@ -174,7 +212,7 @@ details{margin:6px 0 12px}summary{cursor:pointer;font-weight:700}
  <div class="ttl"><h1 id="ttl">APPatrullando la Ziudad</h1><p id="dlcInfo">Cargando paquete…</p></div>
  <div class="time"><div class="tw"><input id="t" type="range" min="0" max="2" step="1" value="0" aria-label="Pase"><div class="tlab" id="tlab"></div></div></div>
  <div class="res">
-  <button class="btn ghost" id="back">← Comisaría</button>
+  <button class="btn ghost" id="back">← Volver</button>
   <div class="seals" id="seals"></div>
   <button class="btn" id="close">Cerrar servicio</button>
  </div>
@@ -188,6 +226,10 @@ details{margin:6px 0 12px}summary{cursor:pointer;font-weight:700}
  <aside id="panel" aria-live="polite"></aside>
 </main>
 </div>
+<div id="city" role="dialog" aria-label="Mapa de la ciudad">
+ <div class="chead"><h2>La <span class="r">Z</span>iudad</h2><p>Conquista la ciudad</p></div>
+ <div class="cwrap"><svg id="cmap" viewBox="10 96 1245 676" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Mapa de la ciudad por barrios"></svg><div id="ccard" aria-live="polite"></div></div>
+</div>
 <div class="ov" id="menu"><div class="dlg" id="menuBody"><h2>Cargando…</h2></div></div>
 <div class="ov" id="cfm"><div class="dlg">
  <h2>¿Cerrar el servicio?</h2>
@@ -195,9 +237,9 @@ details{margin:6px 0 12px}summary{cursor:pointer;font-weight:700}
  <div class="row"><button class="btn" id="cfmYes">Cerrar y ver la resolución</button><button class="btn ghost" id="cfmNo">Seguir investigando</button></div>
 </div></div>
 <div class="ov" id="abn"><div class="dlg">
- <h2>¿Volver a la comisaría?</h2>
+ <h2>¿Abandonar la patrulla?</h2>
  <p>Abandonas la patrulla. Lo que hayas sellado no se corrige: no cuenta ni como acierto ni como fallo.</p>
- <div class="row"><button class="btn" id="abnYes">Volver a la comisaría</button><button class="btn ghost" id="abnNo">Seguir patrullando</button></div>
+ <div class="row"><button class="btn" id="abnYes">Abandonar</button><button class="btn ghost" id="abnNo">Seguir patrullando</button></div>
 </div></div>
 <div class="ov" id="res"><div class="dlg" id="resBody"></div></div>
 <div class="toast" id="toast"></div>

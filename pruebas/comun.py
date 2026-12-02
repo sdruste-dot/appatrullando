@@ -15,7 +15,7 @@ def copia_con_gancho(origen=RAIZ, destino=None):
     p = os.path.join(destino, 'engine.js')
     s = open(p, encoding='utf8').read()
     i = s.rstrip().rfind('}')
-    s = s[:i] + 'window.T={get st(){return st},plOf,actM,DISTRITOS,LUGARES};\n}\n'
+    s = s[:i] + 'window.T={get st(){return st},plOf,actM,DISTRITOS,LUGARES,get BARRIOS(){return typeof BARRIOS!==\'undefined\'?BARRIOS:null},get mapa(){return typeof mapa!==\'undefined\'?mapa:null},get barrio(){return typeof barrio!==\'undefined\'?barrio:null},get comisaria(){return typeof comisaria!==\'undefined\'?comisaria:null},get estrellasLugar(){return typeof estrellasLugar!==\'undefined\'?estrellasLugar:null},get estrellasBarrio(){return typeof estrellasBarrio!==\'undefined\'?estrellasBarrio:null}};\n}\n'
     open(p, 'w', encoding='utf8').write(s)
     return destino
 
@@ -56,6 +56,14 @@ class Informe:
         for f in self.fallos:
             print('  - ' + f)
         return 1 if self.fallos else 0
+
+
+async def pie(pg):
+    """Texto del pie con la versión. Desde la v0.15 vive en la Comisaría, a la que se llega por el mapa."""
+    if await pg.evaluate("!!(window.T&&T.comisaria)") and not await pg.is_visible('.foot .ver'):
+        await pg.evaluate("T.comisaria()")
+        await pg.wait_for_timeout(200)
+    return await pg.inner_text('.foot .ver')
 
 
 async def pasar_titulo(pg):

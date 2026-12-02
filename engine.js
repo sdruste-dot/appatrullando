@@ -1062,22 +1062,88 @@ document.addEventListener('keydown',e=>{if(document.querySelector('.ov.show'))re
 function pendientes(did){const D=DISTRITOS.find(d=>d.id===did),p=progs[did];return D.ids.length-p.res.length-p.quem.length}
 const hallRes=did=>progs[did].res.filter(id=>!id.startsWith('S-')).length;
 /* v0.13 (decisión 18): lugares ya dibujados que aún no tienen casos. Se ven en la Comisaría y no se pueden patrullar. */
-/* v0.14 (decisión 20): seis barrios de cuatro escenarios; el mapa de la ciudad llegará después. */
-const BARRIOS=[{id:'casco',nombre:'Casco Viejo'},{id:'ribera',nombre:'La Ribera'},{id:'ensanche',nombre:'El Ensanche'},{id:'extrarradio',nombre:'Extrarradio'},{id:'parque_norte',nombre:'Parque Norte'},{id:'barrio_nuevo',nombre:'Barrio Nuevo'}];
-function obrasHTML(){const L=Object.values(LUGARES).filter(l=>l.obras&&l.fondo&&!l.comisaria);if(!L.length)return '';
- const tarj=l=>`<figure><img src="${l.fondo}" alt="" loading="lazy"${l.noche?` style="filter:${FILTRO_NOCHE}"`:''}><figcaption>${esc(l.nombre)}<span>${esc(l.turno)}</span></figcaption></figure>`;
- return `<div class="mis obras"><h3>En obras</h3><p>Zonas de la ciudad que aún no tienen casos. Pronto habrá servicio.</p>${BARRIOS.map(b=>{const g=L.filter(l=>l.barrio===b.id);return g.length?`<h4>${esc(b.nombre)}</h4><div class="obrasg">${g.map(tarj).join('')}</div>`:''}).join('')}</div>`}
-function menu(){if(!load(KAV,false))return aviso();const cola=load(KC,[]);
- document.getElementById('menuBody').innerHTML=`<h2>Comisaría</h2><p>Elige servicio.</p>`+
- DISTRITOS.map(D=>{const lug=LUGARES[D.lugar],p=progs[D.id],pend=pendientes(D.id);return `<div class="mis"><h3>${lug.nombre} · turno de ${lug.turno}</h3><p>${p.sup?'<strong>Superado.</strong> ':''}${pend>0?`Quedan <strong>${pend} pendientes</strong>.`:'Completado.'} Para superarlo: ${PASA} infracciones bien resueltas (llevas ${hallRes(D.id)}).</p><button class="btn" data-go="${D.id}">Patrullar</button></div>`}).join('')+
- obrasHTML()+`<div class="mis"><h3>Misión de rescate</h3><p>${cola.length?`Tu compañero está retenido por <strong>${cola.length} ${cola.length===1?'fallo':'fallos'}</strong>: ${cola.map(c=>esc(c.t)).join(' · ')}. Vuelven con otra escena.`:'Cola vacía: no hay nadie a quien rescatar.'}</p><button class="btn${cola.length?'':' ghost'}" id="goR"${cola.length?'':' disabled'}>Salir al rescate</button></div>
- <details><summary>Cómo se juega</summary><ul><li>Tres pases: muévete entre ellos con el deslizador. Si seleccionas a alguien y cambias de pase, su rastro aparece en rojo.</li><li>Investiga a quien quieras, sin límite: la ficha te da lo que se oye, se ve o dice la central.</li><li>Sello de infracción → expediente. Sello «sin infracción LOPSC» → para lo que parece y no es.</li><li>Un hecho instantáneo se sella en el pase en que ocurre.</li><li>Puedes cerrar el servicio cuando quieras, con un solo caso: la corrección llega al cerrar. Para superar un distrito hacen falta ${PASA} infracciones bien resueltas, sumando patrullas; los señuelos no cuentan.</li><li>«← Comisaría» abandona la patrulla sin corregir nada.</li></ul></details>
+/* v0.14-0.15 (decisión 20): seis barrios de cuatro escenarios y la comisaría, en el mapa de la ciudad. */
+const BARRIOS=[
+ {id:'casco',nombre:'Casco Viejo',z:[5,10,9,12],h:42,desc:'Calles estrechas, bares hasta tarde y procesiones. Ocio nocturno y vida de vecindario.'},
+ {id:'ribera',nombre:'La Ribera',z:[0,12,3.4,5.4],h:30,desc:'El paseo del río, el mercadillo y los puentes. Espacio público, venta ambulante y tráfico de avenida.'},
+ {id:'ensanche',nombre:'El Ensanche',z:[0,4.6,5.8,12],h:46,desc:'Estación, hospital, colegio y la gran rotonda. Tráfico, servicios públicos y menores.'},
+ {id:'extrarradio',nombre:'Extrarradio',z:[6.2,12,0,3],h:62,desc:'Polígono, subestación, aparcamientos y punto limpio. Naves, infraestructuras y lo que pasa cuando no mira nadie.'},
+ {id:'parque_norte',nombre:'Parque Norte',z:[0,5.8,0,3],h:56,desc:'Estadio, feria, parque grande y piscina. Ocio de masas, espectáculos y animales.'},
+ {id:'barrio_nuevo',nombre:'Barrio Nuevo',z:[5,12,5.8,8.6],h:84,desc:'Obras, vados, comercios de esquina y la explanada de las Cortes, donde se convocan concentraciones.'}];
+const COMISARIA={id:'comisaria',nombre:'Comisaría',z:[10.4,12,9,12],h:44,desc:'Tu base. Desde aquí sales al rescate de tu compañero, sincronizas el progreso y consultas los avisos.'};
+/* v0.15 (decisión 20): estrellas por hitos, calculadas a partir del progreso (no se guardan aparte, así que la
+   sincronización ya las lleva). Por escenario: una al superarlo y otra al completarlo (nada pendiente y ningún fallo
+   suyo en la cola). Por barrio: una más al vencer al jefe (todavía no existe). */
+const distOf=lid=>DISTRITOS.find(d=>d.lugar===lid);
+function estrellasLugar(lid){const D=distOf(lid);if(!D)return 0;const p=progs[D.id],cola=load(KC,[]);
+ return (p.sup?1:0)+(pendientes(D.id)===0&&!cola.some(c=>D.ids.includes(c.vid))?1:0)}
+const lugaresDe=bid=>Object.keys(LUGARES).filter(k=>LUGARES[k].barrio===bid).sort((a,b)=>!distOf(a)-!distOf(b));/* primero los que tienen casos */
+function estrellasBarrio(bid){const L=lugaresDe(bid);return {n:L.reduce((a,l)=>a+estrellasLugar(l),0),max:L.length*2+1}}
+const casosBarrio=bid=>lugaresDe(bid).reduce((a,l)=>{const D=distOf(l);return a+(D?D.ids.length:0)},0);
+const estrellasTxt=(n,max)=>`<span class="stars" aria-label="${n} de ${max} estrellas">${'★'.repeat(n)}<span class="e">${'☆'.repeat(max-n)}</span></span>`;
+/* ---------- v0.15: mapa de la ciudad ---------- */
+/* La imagen del mapa sigue el plano de zonas de herramientas/mapa (rejilla u,v de 0 a 12). Cada barrio es una capa
+   recortada por su huella, alargada hacia arriba `h` píxeles para no cortar sus edificios altos. */
+const MS=1264/2400,MP=(u,v)=>[(1200+(u-v)*96)*MS,(230+(u+v)*48)*MS];
+function huella(z){const [u0,u1,v0,v1]=z;return [MP(u0,v1),MP(u1,v1),MP(u1,v0),MP(u0,v0)]}/* izquierda, abajo, derecha, arriba */
+function recorte(b){const [L,B,R,T]=huella(b.z),h=b.h;return [L,B,R,[R[0],R[1]-h],[T[0],T[1]-h],[L[0],L[1]-h]]}
+let selB=null;
+function mapa(){if(!load(KAV,false))return aviso(mapa);
+ document.getElementById('menu').classList.remove('show');
+ const Z=[...BARRIOS,COMISARIA];const sat=b=>{if(b===COMISARIA)return 1;const e=estrellasBarrio(b.id);return .12+.88*e.n/e.max};
+ const orden=Z.slice().sort((a,b)=>(a.z[0]+a.z[2])-(b.z[0]+b.z[2]));/* de atrás adelante */
+ let defs=`<filter id="mbase"><feColorMatrix type="saturate" values=".12"/></filter>`,capas='',rot='';
+ orden.forEach(b=>{const s=sat(b);defs+=`<clipPath id="mc-${b.id}"><polygon points="${pts(recorte(b))}"/></clipPath><filter id="ms-${b.id}"><feColorMatrix type="saturate" values="${f1(s*100)/100}"/></filter>`;
+  capas+=`<g class="mb" data-b="${b.id}"><polygon class="hole" points="${pts(huella(b.z))}"/><g class="lift"><image href="fondos/ciudad.jpg" width="1264" height="848" clip-path="url(#mc-${b.id})" filter="url(#ms-${b.id})"/><polygon class="hitz" points="${pts(recorte(b))}"/></g></g>`;
+  const [u0,u1,v0,v1]=b.z,c=MP((u0+u1)/2,(v0+v1)/2);
+  rot+=`<g class="ml" data-b="${b.id}" transform="translate(${f1(c[0])},${f1(c[1])})"><g class="mlin"><rect x="${-b.nombre.length*5.4-12}" y="-15" width="${b.nombre.length*10.8+24}" height="30" rx="3"/><text y="6" text-anchor="middle">${esc(b.nombre)}</text></g></g>`});
+ const c=document.getElementById('city');
+ c.querySelector('svg').innerHTML=`<defs>${defs}</defs><image href="fondos/ciudad.jpg" width="1264" height="848" filter="url(#mbase)"/>${capas}<g id="mlabs">${rot}</g>`;
+ c.classList.add('show');
+ const svgm=c.querySelector('svg');
+ svgm.querySelectorAll('.mb').forEach(g=>{const id=g.dataset.b;
+  g.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')marcar(id,'hov',true)});
+  g.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')marcar(id,'hov',false)});
+  g.addEventListener('click',e=>{e.stopPropagation();elegirB(id)})});
+ svgm.onclick=()=>elegirB(null);
+ elegirB(selB)}
+/* Solo se reordena (para que la capa elevada quede delante de las otras capas, pero detrás de los rótulos) al elegir, nunca al pasar el ratón: mover el nodo entre
+   el «mousedown» y el «mouseup» hace que el navegador pierda el clic. */
+function marcar(id,cl,on){document.querySelectorAll(`#city [data-b="${id}"]`).forEach(el=>{el.classList.toggle(cl,on);if(!on||cl!=='up')return;const labs=document.getElementById('mlabs');
+  if(el.classList.contains('mb')){if(el.nextElementSibling!==labs)labs.parentNode.insertBefore(el,labs)}else if(labs.lastElementChild!==el)labs.appendChild(el)})}
+function elegirB(id){selB=id;document.querySelectorAll('#city .up').forEach(el=>el.classList.remove('up'));if(id)marcar(id,'up',true);
+ const card=document.getElementById('ccard');
+ if(!id){const tot=BARRIOS.reduce((a,b)=>{const e=estrellasBarrio(b.id);return [a[0]+e.n,a[1]+e.max]},[0,0]);
+  card.innerHTML=`<h3>La ciudad</h3><p>Toca un barrio para ver su ficha. Todo se puede patrullar desde el principio: las estrellas marcan lo que ya has hecho, no lo bien que lo has hecho.</p><p><strong>${tot[0]}</strong> de ${tot[1]} estrellas en la ciudad.</p><p class="hint">Los barrios ganan color con cada estrella.</p>`;return}
+ if(id==='comisaria'){const cola=load(KC,[]);
+  card.innerHTML=`<h3>Comisaría</h3><p>${esc(COMISARIA.desc)}</p><p>${cola.length?`Tu compañero está retenido por <strong>${cola.length} ${cola.length===1?'fallo':'fallos'}</strong>.`:'Cola de rescate vacía.'}</p><button class="btn" id="cGo">Entrar en la comisaría</button>`;
+  document.getElementById('cGo').onclick=comisaria;return}
+ const b=BARRIOS.find(x=>x.id===id),e=estrellasBarrio(id),n=casosBarrio(id),L=lugaresDe(id),act=L.filter(distOf).length;
+ card.innerHTML=`<h3>${esc(b.nombre)}</h3><p>${esc(b.desc)}</p><p>${estrellasTxt(e.n,e.max)}</p><p class="hint">${L.length} escenarios · ${n?`${n} casos en ${act} ${act===1?'escenario':'escenarios'}`:'todavía sin casos: en obras'}</p><button class="btn" id="cGo">Patrullar barrio</button>`;
+ document.getElementById('cGo').onclick=()=>barrio(id)}
+function barrio(bid){const b=BARRIOS.find(x=>x.id===bid),e=estrellasBarrio(bid);document.getElementById('city').classList.remove('show');
+ const tarj=lid=>{const l=LUGARES[lid],D=distOf(lid);
+  const img=`<img src="${l.fondo}" alt="" loading="lazy"${l.noche?` style="filter:${FILTRO_NOCHE}"`:''}>`;
+  if(!D)return `<figure class="obra">${img}<figcaption>${esc(l.nombre)}<span>Turno de ${esc(l.turno)}</span></figcaption></figure>`;
+  const p=progs[D.id],pend=pendientes(D.id);
+  return `<figure>${img}<figcaption>${esc(l.nombre)}<span>Turno de ${esc(l.turno)}</span>${estrellasTxt(estrellasLugar(lid),2)}<span>${p.sup?'<b>Superado.</b> ':`Para superarlo: ${PASA} infracciones bien resueltas (llevas ${hallRes(D.id)}). `}${pend>0?`Quedan ${pend} pendientes.`:'Nada pendiente.'}</span><button class="btn" data-go="${D.id}">Patrullar</button></figcaption></figure>`};
+ const sup=lugaresDe(bid).filter(l=>{const D=distOf(l);return D&&progs[D.id].sup}).length,nl=lugaresDe(bid).length;
+ document.getElementById('menuBody').innerHTML=`<div class="bar"><button class="opt" id="toMap">← Mapa</button></div><h2>${esc(b.nombre)}</h2><p>${esc(b.desc)}</p><p>${estrellasTxt(e.n,e.max)}</p>
+ <div class="esc">${lugaresDe(bid).map(tarj).join('')}</div>
+ <div class="mis jefe"><h3>🔒 Jefe de barrio</h3><p>${sup<nl?`Se desbloquea al superar los ${nl} escenarios del barrio (llevas ${sup}).`:'En preparación: llegará con una actualización.'}</p><p class="hint">Un supuesto largo, con el formato del examen: muchas cuestiones a la vez, señuelos y ninguna pista.</p></div>`;
+ document.getElementById('menu').classList.add('show');document.getElementById('menuBody').scrollTop=0;
+ document.getElementById('toMap').onclick=mapa;
+ document.querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>start('distrito',x.dataset.go))}
+/* Volver de una patrulla: al barrio del escenario; de un rescate, a la comisaría. */
+const volver=()=>st&&st.mis.tipo==='distrito'?barrio(st.mis.lug.barrio):comisaria();
+function comisaria(){if(!load(KAV,false))return aviso(comisaria);const cola=load(KC,[]);document.getElementById('city').classList.remove('show');
+ document.getElementById('menuBody').innerHTML=`<div class="bar"><button class="opt" id="toMap">← Mapa</button></div><h2>Comisaría</h2><p>${esc(COMISARIA.desc)}</p><div class="mis"><h3>Misión de rescate</h3><p>${cola.length?`Tu compañero está retenido por <strong>${cola.length} ${cola.length===1?'fallo':'fallos'}</strong>: ${cola.map(c=>esc(c.t)).join(' · ')}. Vuelven con otra escena.`:'Cola vacía: no hay nadie a quien rescatar.'}</p><button class="btn${cola.length?'':' ghost'}" id="goR"${cola.length?'':' disabled'}>Salir al rescate</button></div>
+ <details><summary>Cómo se juega</summary><ul><li>Tres pases: muévete entre ellos con el deslizador. Si seleccionas a alguien y cambias de pase, su rastro aparece en rojo.</li><li>Investiga a quien quieras, sin límite: la ficha te da lo que se oye, se ve o dice la central.</li><li>Sello de infracción → expediente. Sello «sin infracción LOPSC» → para lo que parece y no es.</li><li>Un hecho instantáneo se sella en el pase en que ocurre.</li><li>Puedes cerrar el servicio cuando quieras, con un solo caso: la corrección llega al cerrar. Para superar un distrito hacen falta ${PASA} infracciones bien resueltas, sumando patrullas; los señuelos no cuentan.</li><li>«← Volver» abandona la patrulla sin corregir nada.</li></ul></details>
  <div class="foot"><button class="opt" id="goSync">Sincronizar con otro dispositivo</button><button class="opt" id="goAviso">Aviso</button><button class="opt" id="wipe">Borrar todo el progreso</button><button class="opt" id="goUpd">Buscar actualizaciones</button><span class="ver">${esc(self.APP_NAME||'')} <span class="vnum">${self.APP_VER?'v'+esc(self.APP_VER):''}</span> · © 2026 ${esc(self.APP_AUTHOR||'')} · CC BY-NC 4.0</span></div>`;
- document.getElementById('goSync').onclick=syncView;document.getElementById('goUpd').onclick=buscarUpd;document.getElementById('goAviso').onclick=aviso;
- document.getElementById('menu').classList.add('show');
- document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>start('distrito',b.dataset.go));
+ document.getElementById('toMap').onclick=mapa;document.getElementById('goSync').onclick=syncView;document.getElementById('goUpd').onclick=buscarUpd;document.getElementById('goAviso').onclick=()=>aviso(comisaria);
+ document.getElementById('menu').classList.add('show');document.getElementById('menuBody').scrollTop=0;
  if(cola.length)document.getElementById('goR').onclick=()=>start('rescate');
- document.getElementById('wipe').onclick=()=>{DISTRITOS.forEach(d=>{progs[d.id]={res:[],quem:[],sup:false};save(KP(d.id),progs[d.id])});save(KC,[]);menu();toast('Progreso y cola borrados')}}
+ document.getElementById('wipe').onclick=()=>{DISTRITOS.forEach(d=>{progs[d.id]={res:[],quem:[],sup:false};save(KP(d.id),progs[d.id])});save(KC,[]);comisaria();toast('Progreso y cola borrados')}}
 /* v0.10: fondos ilustrados (decisión 16). Si el lugar tiene `fondo`, la imagen sustituye al suelo, los edificios y el
    mobiliario, que ya vienen dibujados en ella. Encima solo se conservan los rótulos de texto del lugar (las IA de imagen
    escriben mal los textos), en su posición exacta. La imagen es PNG con transparencia: línea opaca, blanco transparente. */
@@ -1089,11 +1155,11 @@ function estatico(lug){if(!lug.fondo)return lug.suelo()+lug.edificios();
  if(lug.color)return `<image href="${lug.fondo}" x="0" y="0" width="1120" height="780" preserveAspectRatio="none"${lug.noche?` style="filter:${FILTRO_NOCHE}"`:''}/>`;
  return `<image href="${lug.fondo}" x="0" y="0" width="1120" height="780" preserveAspectRatio="none"/>`+TEXTOS(lug.suelo()+lug.edificios()+lug.mobiliario().map(o=>o.s).join(''),lug.enFondo)}
 function start(tipo,did){const mis=buildMission(tipo,did);st={mis,m:0,rev:{},exp:{},sel:null,closed:false,STATIC:estatico(mis.lug)};st.figs=figuracion(mis.seed,mis.lug);
- document.getElementById('menu').classList.remove('show');render();showPanel();fitVB()}
+ document.getElementById('menu').classList.remove('show');document.getElementById('city').classList.remove('show');render();showPanel();fitVB()}
 document.getElementById('close').onclick=()=>document.getElementById('cfm').classList.add('show');
-document.getElementById('back').onclick=()=>{if(st.closed||!Object.keys(st.exp).length)return menu();document.getElementById('abn').classList.add('show')};
+document.getElementById('back').onclick=()=>{if(st.closed||!Object.keys(st.exp).length)return volver();document.getElementById('abn').classList.add('show')};
 document.getElementById('abnNo').onclick=()=>document.getElementById('abn').classList.remove('show');
-document.getElementById('abnYes').onclick=()=>{document.getElementById('abn').classList.remove('show');menu()};
+document.getElementById('abnYes').onclick=()=>{document.getElementById('abn').classList.remove('show');volver()};
 document.getElementById('cfmNo').onclick=()=>document.getElementById('cfm').classList.remove('show');
 document.getElementById('cfmYes').onclick=()=>{document.getElementById('cfm').classList.remove('show');closeService()};
 
@@ -1127,9 +1193,9 @@ function closeService(){
  if(imp.length)s+=`<div class="sec">Denuncias improcedentes</div><div class="rc"><p class="why">${imp.length} ${imp.length===1?'sello':'sellos'} de infracción sobre transeúntes sin nada que denunciar.</p></div>`;
  if(!ok.length&&!ko.length&&!imp.length)s+=`<p>No tomaste ninguna decisión en este servicio.</p>`;
  s+=`<div class="sec">Cola de fallos</div><p>${cola.length?cola.map(c=>esc(c.t)).join(' · '):'Vacía.'}</p><p class="hint">Cada fallo sale de la cola cuando lo resuelves bien en un rescate, con otra escena.</p>`;
- s+=`<div class="row"><button class="btn" id="toMenu">Volver a la comisaría</button><button class="btn ghost" id="look">Mirar la lámina</button></div>`;
+ s+=`<div class="row"><button class="btn" id="toMenu">${st.mis.tipo==='distrito'?'Volver al barrio':'Volver a la comisaría'}</button><button class="btn ghost" id="look">Mirar la lámina</button></div>`;
  document.getElementById('resBody').innerHTML=s;document.getElementById('res').classList.add('show');
- document.getElementById('toMenu').onclick=()=>{document.getElementById('res').classList.remove('show');menu()};
+ document.getElementById('toMenu').onclick=()=>{document.getElementById('res').classList.remove('show');volver()};
  document.getElementById('look').onclick=()=>document.getElementById('res').classList.remove('show');
 }
 
@@ -1139,7 +1205,7 @@ function closeService(){
 const KAV='inv.aviso.v2';
 function buscarUpd(){const reg=self.SWREG;if(!reg){toast('Sin conexión o en modo navegador: no se puede comprobar.');return}
  toast('Buscando…');reg.update().then(()=>{if(reg.installing||reg.waiting)toast('Versión nueva encontrada: pulsa «Actualizar» abajo.');else toast('Tienes la última versión'+(self.APP_VER?' (v'+self.APP_VER+')':'')+'.')}).catch(()=>toast('No se ha podido comprobar. ¿Hay conexión?'))}
-function aviso(){
+function aviso(sig=mapa){
  document.getElementById('menuBody').innerHTML=`<h2>Antes de empezar</h2>
  <p><strong>Herramienta no oficial.</strong> La ha hecho un opositor para entrenar el supuesto práctico de Policía Local. No tiene relación con ningún tribunal, ayuntamiento ni administración.</p>
  <p><strong>Textos legales.</strong> Las citas de cada resolución son literales de la Ley Orgánica 4/2015, de 30 de marzo, de protección de la seguridad ciudadana, según el texto consolidado del BOE (última actualización publicada el 23-02-2021; comprobado el 25-11-2026). El texto consolidado es informativo; para fines jurídicos vale el BOE.</p>
@@ -1149,7 +1215,7 @@ function aviso(){
  <p><strong>Tus datos.</strong> El progreso se guarda solo en este dispositivo y no se envía a ningún sitio. Para llevarlo a otro, usa «Sincronizar».</p>
  <button class="btn" id="avOk">Entendido</button>`;
  document.getElementById('menu').classList.add('show');
- document.getElementById('avOk').onclick=()=>{save(KAV,true);menu()};
+ document.getElementById('avOk').onclick=()=>{save(KAV,true);sig()};
 }
 const B64=s=>{const b=new TextEncoder().encode(s);let t='';b.forEach(x=>t+=String.fromCharCode(x));return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 const UNB64=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');const t=atob(s);return new TextDecoder().decode(Uint8Array.from(t,c=>c.charCodeAt(0)))};
@@ -1182,11 +1248,11 @@ function syncView(){
   const fall=()=>{ta.focus();ta.select();try{document.execCommand('copy');msg('Copiado.')}catch(_){msg('Selecciona el texto y cópialo a mano.')}};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).then(()=>msg('Copiado.'),fall);else fall()};
  document.getElementById('syGo').onclick=()=>{try{const r=importCode(document.getElementById('syIn').value);msg(`Hecho: ${r.nr} ${r.nr===1?'caso resuelto nuevo':'casos resueltos nuevos'} y ${r.nc} ${r.nc===1?'fallo nuevo':'fallos nuevos'} en la cola.`);document.getElementById('syIn').value='';document.getElementById('syOut').value=exportCode()}catch(e){msg(e.message)}};
- document.getElementById('syBack').onclick=menu;
+ document.getElementById('syBack').onclick=comisaria;
 }
 fetch('dlc/lopsc.json').then(r=>r.json()).then(d=>{DLC=d;
  document.getElementById('dlcInfo').textContent=`DLC ${d.paquete} · lotes ${d.lote} · ${d.vinetas.length} viñetas`;
  start('distrito','estacion');
- document.getElementById('tAut').textContent=self.APP_AUTHOR||'sdruste-dot';const go=document.getElementById('goStart');go.disabled=false;go.onclick=()=>{document.getElementById('title').classList.add('off');menu()}})
+ document.getElementById('tAut').textContent=self.APP_AUTHOR||'sdruste-dot';const go=document.getElementById('goStart');go.disabled=false;go.onclick=()=>{document.getElementById('title').classList.add('off');mapa()}})
  .catch(err=>{document.getElementById('title').classList.add('off');document.getElementById('menuBody').innerHTML='<h2>No se pudo cargar el paquete</h2><p>'+esc(err.message)+'</p>';document.getElementById('menu').classList.add('show')});
 }
