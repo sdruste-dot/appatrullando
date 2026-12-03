@@ -27,7 +27,14 @@
   "36.18": "La ejecución de actos de plantación y cultivo ilícitos de drogas tóxicas, estupefacientes o sustancias psicotrópicas en lugares visibles al público, cuando no sean constitutivos de infracción penal.",
   "37.5": "La realización o incitación a la realización de actos que atenten contra la libertad e indemnidad sexual, o ejecutar actos de exhibición obscena, cuando no constituya infracción penal.",
   "37.14": "El escalamiento de edificios o monumentos sin autorización cuando exista un riesgo cierto de que se ocasionen daños a las personas o a los bienes.",
-  "37.7#2": "Asimismo la ocupación de la vía pública con infracción de lo dispuesto por la Ley o contra la decisión adoptada en aplicación de aquella por la autoridad competente. Se entenderá incluida en este supuesto la ocupación de la vía pública para la venta ambulante no autorizada."
+  "37.7#2": "Asimismo la ocupación de la vía pública con infracción de lo dispuesto por la Ley o contra la decisión adoptada en aplicación de aquella por la autoridad competente. Se entenderá incluida en este supuesto la ocupación de la vía pública para la venta ambulante no autorizada.",
+  "45.1": "No podrán sancionarse los hechos que hayan sido sancionados penal o administrativamente cuando se aprecie identidad de sujeto, de hecho y de fundamento.",
+  "45.2#1": "En los supuestos en que las conductas pudieran ser constitutivas de delito, el órgano administrativo pasará el tanto de culpa a la autoridad judicial o al Ministerio Fiscal y se abstendrá de seguir el procedimiento sancionador mientras la autoridad judicial no dicte sentencia firme o resolución que de otro modo ponga fin al procedimiento penal, o el Ministerio Fiscal no acuerde la improcedencia de iniciar o proseguir las actuaciones en vía penal, quedando hasta entonces interrumpido el plazo de prescripción.",
+  "45.3": "De no haberse estimado la existencia de ilícito penal, o en el caso de haberse dictado resolución de otro tipo que ponga fin al procedimiento penal, podrá iniciarse o proseguir el procedimiento sancionador. En todo caso, el órgano administrativo quedará vinculado por los hechos declarados probados en vía judicial.",
+  "45.4": "Las medidas cautelares adoptadas antes de la intervención judicial podrán mantenerse mientras la autoridad judicial no resuelva otra cosa.",
+  "32.1": "Son órganos competentes en el ámbito de la Administración General del Estado: a) El Ministro del Interior, para la sanción de las infracciones muy graves en grado máximo. b) El Secretario de Estado de Seguridad, para la sanción de infracciones muy graves en grado medio y en grado mínimo. c) Los Delegados del Gobierno en las comunidades autónomas y en las Ciudades de Ceuta y Melilla, para la sanción de las infracciones graves y leves.",
+  "39.1#1": "Las infracciones muy graves se sancionarán con multa de 30.001 a 600.000 euros; las graves, con multa de 601 a 30.000 euros, y las leves, con multa de 100 a 600 euros.",
+  "33.2#2": "La comisión de una infracción determinará la imposición de la multa correspondiente en grado mínimo."
  },
  "vinetas": [
   {
@@ -115,6 +122,9 @@
     "36.10",
     "47.1#1",
     "18.2"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -200,6 +210,9 @@
    "_c": [
     "36.10",
     "47.1#1"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -281,6 +294,9 @@
    "_c": [
     "37.2",
     "47.1#1"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -370,6 +386,9 @@
    "_c": [
     "37.2",
     "47.1#1"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -420,6 +439,9 @@
    ],
    "_c": [
     "37.2"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -511,6 +533,9 @@
    "_c": [
     "36.6",
     "16.2#1"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -653,6 +678,9 @@
    ],
    "_c": [
     "36.6"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -727,6 +755,9 @@
    ],
    "_c": [
     "37.4"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -857,6 +888,9 @@
    ],
    "_c": [
     "37.4"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -942,6 +976,9 @@
    ],
    "_c": [
     "37.4"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -1026,6 +1063,9 @@
    ],
    "_c": [
     "36.5"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -1141,6 +1181,9 @@
    ],
    "_c": [
     "36.5"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -1244,6 +1287,9 @@
    ],
    "_c": [
     "36.5"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -1323,6 +1369,9 @@
    ],
    "_c": [
     "36.5"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -1417,6 +1466,9 @@
    ],
    "_c": [
     "37.16"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -1516,6 +1568,9 @@
    ],
    "_c": [
     "37.16"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -1591,6 +1646,9 @@
    ],
    "_c": [
     "37.16"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -1673,6 +1731,9 @@
    "_c": [
     "35.4",
     "47.1#1"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -1761,6 +1822,9 @@
    "_c": [
     "35.4",
     "47.1#1"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -1897,6 +1961,9 @@
    "_c": [
     "37.6",
     "47.1#1"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -2003,6 +2070,9 @@
    "_c": [
     "37.6",
     "47.1#1"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -2151,6 +2221,9 @@
    "_c": [
     "37.6",
     "35.4"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -2261,6 +2334,9 @@
    ],
    "_c": [
     "36.3"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -2388,6 +2464,9 @@
    ],
    "_c": [
     "36.3"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -2498,6 +2577,9 @@
    ],
    "_c": [
     "36.3"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -2664,6 +2746,9 @@
    "_c": [
     "37.17",
     "47.1#1"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -2791,6 +2876,9 @@
    "_c": [
     "37.17",
     "47.1#1"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -2866,6 +2954,9 @@
    ],
    "_c": [
     "37.17"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -2936,6 +3027,9 @@
     "36.16",
     "47.1#1",
     "19.2"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -3037,6 +3131,9 @@
     "36.16",
     "47.1#1",
     "19.2"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -3102,6 +3199,9 @@
    ],
    "_c": [
     "36.16"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -3165,6 +3265,9 @@
    "_c": [
     "37.13",
     "47.1#1"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -3269,6 +3372,9 @@
    "_c": [
     "37.13",
     "47.1#1"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -3391,6 +3497,9 @@
    "_c": [
     "36.1",
     "47.1#1"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -3506,6 +3615,9 @@
    "_c": [
     "36.1",
     "30.2"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -3622,6 +3734,9 @@
    "_c": [
     "36.1",
     "37.15"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -3729,6 +3844,9 @@
    ],
    "_c": [
     "36.1"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -3865,6 +3983,9 @@
    ],
    "_c": [
     "36.8"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -3992,6 +4113,9 @@
    ],
    "_c": [
     "36.8"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -4097,6 +4221,9 @@
    ],
    "_c": [
     "36.8"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -4165,6 +4292,9 @@
    ],
    "_c": [
     "36.11"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -4237,6 +4367,9 @@
    ],
    "_c": [
     "36.11"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -4299,6 +4432,9 @@
    ],
    "_c": [
     "36.11"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -4384,6 +4520,9 @@
    "_c": [
     "36.14",
     "47.1#1"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -4464,6 +4603,9 @@
    ],
    "_c": [
     "36.14"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -4525,6 +4667,9 @@
     "36.18",
     "47.1#1",
     "19.2"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -4580,6 +4725,9 @@
    ],
    "_c": [
     "36.18"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -4631,6 +4779,9 @@
    ],
    "_c": [
     "36.18"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -4757,6 +4908,9 @@
    ],
    "_c": [
     "37.5"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -4879,6 +5033,9 @@
    ],
    "_c": [
     "37.5"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -5006,6 +5163,9 @@
    ],
    "_c": [
     "37.14"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -5115,6 +5275,9 @@
    ],
    "_c": [
     "37.14"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -5184,6 +5347,9 @@
    ],
    "_c": [
     "37.15"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -5258,6 +5424,9 @@
    ],
    "_c": [
     "37.15"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -5363,6 +5532,9 @@
    "_c": [
     "37.7#2",
     "47.1#1"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -5463,6 +5635,9 @@
    ],
    "_c": [
     "37.7#2"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   },
   {
@@ -5552,7 +5727,66 @@
    ],
    "_c": [
     "37.7#2"
+   ],
+   "leyes": [
+    "lopsc"
    ]
   }
- ]
+ ],
+ "ley": {
+  "id": "lopsc",
+  "nombre": "LOPSC",
+  "titulo": "LO 4/2015, de protección de la seguridad ciudadana"
+ },
+ "penal45": [
+  {
+   "id": "45.2",
+   "q": "¿Qué pasa con la infracción administrativa del art. {art}?",
+   "ok": "Queda en suspenso hasta que termine el proceso penal",
+   "mal": [
+    "Se tramita a la vez que el proceso penal",
+    "Desaparece: ya no se puede sancionar",
+    "La sanciona el juez penal junto con el delito"
+   ],
+   "cita": "45.2#1"
+  },
+  {
+   "id": "45.3",
+   "q": "El juez archiva porque no aprecia delito. ¿Y la infracción del art. {art}?",
+   "ok": "Puede iniciarse o seguir el procedimiento sancionador",
+   "mal": [
+    "Queda archivada con el proceso penal",
+    "Solo se sanciona si el infractor la reconoce",
+    "Prescribe en cuanto se pasa al juzgado"
+   ],
+   "cita": "45.3"
+  },
+  {
+   "id": "45.4",
+   "q": "Se adoptó una medida cautelar antes de que interviniera el juez. ¿Se mantiene?",
+   "ok": "Sí, mientras el juez no resuelva otra cosa",
+   "mal": [
+    "No: decae al pasar el caso al juzgado",
+    "Solo si el Delegado del Gobierno la confirma",
+    "Solo durante las primeras 72 horas"
+   ],
+   "cita": "45.4"
+  },
+  {
+   "id": "45.1",
+   "q": "Ya hay condena penal firme por estos hechos. ¿Se sanciona además por el art. {art}?",
+   "ok": "No: hay identidad de sujeto, hecho y fundamento",
+   "mal": [
+    "Sí: son vías independientes",
+    "Sí, pero con la multa en grado mínimo",
+    "Solo si el juez lo autoriza en la sentencia"
+   ],
+   "cita": "45.1"
+  }
+ ],
+ "autoridad": {
+  "Leve · art. 37": "el Delegado del Gobierno",
+  "Grave · art. 36": "el Delegado del Gobierno",
+  "Muy grave · art. 35": "el Secretario de Estado de Seguridad (grado mínimo o medio; en grado máximo, el Ministro del Interior)"
+ }
 }

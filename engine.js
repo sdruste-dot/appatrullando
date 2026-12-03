@@ -889,10 +889,18 @@ function figuracion(seed,lug){const r=rng(seed+7),out=[];
  FIG.forEach((f,i)=>{const sp=lug.fig[i%lug.fig.length];out.push({id:'fig'+i,f,ms:[0,1,2].filter(()=>r()>0.25),pos:[0,1,2].map(m=>[sp[0]+(r()-0.5)*1.2,sp[1]+(r()-0.5)*0.8]),o:{hair:r()>0.5,flip:r()>0.5,arm:['none','hold','phone'][Math.floor(r()*3)]}})});
  out.push({id:'bombin',f:{c:'Con bombín y paraguas. Parece que te mira.',i:'—Buenas, agente. Yo no estoy aquí. Nunca estoy aquí.'},ms:[0,1,2],pos:lug.bombin,o:{bowler:1}});
  return out}
+/* v0.16: cada viñeta declara las leyes que hacen falta para resolverla (campo «leyes»). Solo sale si están todas
+   activas. Hoy solo hay una ley; el botón «DLC» para activarlas llegará con la segunda. */
+const KLEY='inv.leyes';
+const leyesActivas=()=>new Set(load(KLEY,null)||[DLC.ley?DLC.ley.id:'lopsc']);
+const vActiva=(v,A=leyesActivas())=>(v.leyes||['lopsc']).every(l=>A.has(l));
 function buildMission(tipo,did){
- const all=DLC.vinetas,byId=Object.fromEntries(all.map(v=>[v.id,v]));
+ const A=leyesActivas(),all=DLC.vinetas.filter(v=>vActiva(v,A)),byId=Object.fromEntries(all.map(v=>[v.id,v]));
  if(tipo==='distrito'){const D=DISTRITOS.find(d=>d.id===did),lug=LUGARES[D.lugar];
-  return {tipo,did,lug,nombre:lug.nombre,seed:D.seed,items:place(D.ids.map(i=>byId[i]).filter(Boolean),D.seed,lug)}}
+  /* v0.16 (decisión 21): lo cerrado en servicios anteriores, bien o mal, ya no sale. Se coloca todo y luego se quita,
+     para que lo que queda no cambie de sitio entre patrullas. */
+  const p=progs[did],cerr=new Set([...p.res,...p.quem]);
+  return {tipo,did,lug,nombre:lug.nombre,seed:D.seed,items:place(D.ids.map(i=>byId[i]).filter(Boolean),D.seed,lug).filter(pl=>!cerr.has(pl.v.id))}}
  const cola=load(KC,[]);const seed=Date.now()%100000,r=rng(seed);const used=new Set(),items=[];
  const grupos={};cola.forEach(c=>{(grupos[c.regla+'|'+c.tipo]=grupos[c.regla+'|'+c.tipo]||[]).push(c.vid)});
  /* v0.6: algunas viñetas están atadas a un lugar (campo «lugares»). Se elige el lugar que puede alojar más rescates. */
@@ -972,14 +980,14 @@ function render(){
 }
 
 /* ---------- expediente ---------- */
-function complete(k){const e=st.exp[k];if(!e)return false;if(e.tipo==='sin')return true;if(e.via==null)return false;if(e.via===0)return true;return !!(e.grav&&e.act)}
+function complete(k){const e=st.exp[k];if(!e)return false;if(e.tipo==='sin')return true;if(e.via==null)return false;if(e.via===0)return !e.q45||!!e.r45;return !!(e.grav&&e.act)}
 function verdict(k){const e=st.exp[k];if(!e)return null;if(isFig(k))return e.tipo==='inf'?'improcedente':'neutro';
  const pl=plOf(k),v=pl.v;
  if(e.tipo==='sin')return v.tipo==='senuelo'?'ok':'habia';
  if(v.tipo==='senuelo')return 'senuelo';
  if(!isActAt(pl,e.m))return 'momento';
  if(!complete(k))return 'incompleto';
- const via=v.sol.via==='adm'?1:0;if(e.via!==via)return 'mal';if(via===0)return 'ok';
+ const via=v.sol.via==='adm'?1:0;if(e.via!==via)return 'mal';if(via===0)return !e.q45||e.r45===e.q45.ok?'ok':'mal';
  return e.grav===v.sol.grav&&v.sol.acc.includes(e.act)?'ok':'mal'}
 let tt;function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),2400)}
 function optBtns(set,val,key,dis){return `<div class="opts">${set.map(o=>`<button class="opt${o===val?' on':''}" data-f="${key}" data-v="${o}"${dis?' disabled':''}>${o}</button>`).join('')}</div>`}
@@ -1001,6 +1009,7 @@ function panelHTML(){
  if(e&&e.tipo==='sin')s+=`<div class="exp"><h3>Sin infracción LOPSC · sellado a las ${H(e.m)} ${e.locked?'<span class="lock">✓ Confirmado</span>':`<button class="opt" id="unseal">Retirar sello</button>`}</h3><p class="hint">Has decidido que aquí no hay infracción de esta ley.</p></div>`;
  else if(e){const Lk=e.locked;s+=`<div class="exp"><h3>Expediente · sellado a las ${H(e.m)} ${Lk?'<span class="lock">✓ Confirmado</span>':`<button class="opt" id="unseal">Retirar sello</button>`}</h3>`;
   s+=`<div class="step"><div class="q">1 · ¿Por qué vía?</div>${optBtns(SETS.via,e.via==null?null:SETS.via[e.via],'via',Lk)}</div>`;
+  if(e.via===0&&e.q45)s+=`<div class="step"><div class="q">2 · ${esc(e.q45.q)}</div><div class="opts">${e.q45.ops.map((o,i)=>`<button class="opt${o===e.r45?' on':''}" data-f="r45" data-v="${i}"${Lk?' disabled':''}>${esc(o)}</button>`).join('')}</div></div>`;
   if(e.via===1){s+=`<div class="step"><div class="q">2 · ¿Qué gravedad y qué artículo?</div>${optBtns(SETS.grav,e.grav,'grav',Lk)}</div>`;
    if(e.grav)s+=`<div class="step"><div class="q">3 · ¿Qué haces?</div>${optBtns(SETS.act,e.act,'act',Lk)}</div>`}
   if(!Lk&&!st.closed)s+=`<p class="hint">${complete(k)?'Expediente completo. Se corrige al cerrar el servicio.':'Rellena el expediente hasta el final.'}</p>`;
@@ -1014,7 +1023,11 @@ panel.addEventListener('click',ev=>{const k=st.sel;const b=ev.target.closest('bu
  else if(b.id==='sealSin')st.exp[k]={tipo:'sin',m:st.m,t:Date.now()};
  else if(b.id==='unseal')delete st.exp[k];
  else if(b.dataset.f){const e=st.exp[k];if(!e||e.locked)return;const f=b.dataset.f,v=b.dataset.v;
-  if(f==='via'){const n=SETS.via.indexOf(v);if(e.via!==n){e.via=n;e.grav=e.act=null}}else e[f]=v}
+  if(f==='via'){const n=SETS.via.indexOf(v);if(e.via!==n){e.via=n;e.grav=e.act=null;e.q45=e.r45=null;
+    /* v0.16: tras «Vía penal», una pregunta del art. 45 que va cambiando, para que no se conteste de memoria. */
+    if(n===0&&DLC.penal45&&DLC.penal45.length){const q=DLC.penal45[Math.floor(Math.random()*DLC.penal45.length)],art=plOf(k).v.regla.split('.')[0];
+     e.q45={id:q.id,q:q.q.replace('{art}',art),ok:q.ok,cita:q.cita,ops:shuffle([q.ok,...q.mal],Math.random)}}}}
+  else if(f==='r45')e.r45=e.q45.ops[+v];else e[f]=v}
  else return;
  render();showPanel()});
 
@@ -1169,7 +1182,11 @@ const cite=c=>`<blockquote><b>Art. ${esc(c.replace(/#.*/,''))}${c.includes('#')?
 function rowsFor(v,e){const r=[];const ya=x=>x==null?'—':x;const via=v.sol.via==='adm'?1:0;
  r.push(['Vía',ya(e.via==null?null:SETS.via[e.via]),SETS.via[via],e.via===via]);
  if(via===1){r.push(['Gravedad y artículo',ya(e.grav),v.sol.grav,e.grav===v.sol.grav]);r.push(['Qué haces',ya(e.act),v.sol.acc.join(' / '),v.sol.acc.includes(e.act)])}
- return `<table><thead><tr><th>Paso</th><th>Tu respuesta</th><th>Correcto</th></tr></thead><tbody>${r.map(x=>`<tr><td>${x[0]}</td><td class="${x[3]?'':'bad'}">${esc(x[1])}</td><td>${esc(x[2])}</td></tr>`).join('')}</tbody></table>`}
+ if(via===0&&e.via===0&&e.q45)r.push([e.q45.q,ya(e.r45),e.q45.ok,e.r45===e.q45.ok]);
+ /* v0.16: quién sanciona (art. 32.1) y, en la vía penal, el apartado del art. 45 preguntado. */
+ const aut=via===1&&DLC.autoridad&&DLC.autoridad[v.sol.grav];
+ const extra=(aut?`<p class="hint">Sanciona ${esc(aut)} (art. 32.1 LOPSC).</p>`:'')+(via===0&&e.via===0&&e.q45&&DLC.citas[e.q45.cita]?cite(e.q45.cita):'');
+ return `<table><thead><tr><th>Paso</th><th>Tu respuesta</th><th>Correcto</th></tr></thead><tbody>${r.map(x=>`<tr><td>${esc(x[0])}</td><td class="${x[3]?'':'bad'}">${esc(x[1])}</td><td>${esc(x[2])}</td></tr>`).join('')}</tbody></table>`+extra}
 function closeService(){
  st.closed=true;const sel=st.sel;st.sel=null;render();showPanel();
  const ok=[],ko=[],imp=[];

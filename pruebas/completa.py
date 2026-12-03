@@ -229,6 +229,13 @@ async def prueba_resolucion(b, w, h):
                 s = it['sol']
                 await pg.click('#seal')
                 await pg.click(f'button[data-f="via"][data-v="{VIA[s["via"]]}"]')
+                if s['via'] == 'pen':
+                    # v0.16: pregunta del art. 45 tras la vía penal
+                    i45 = await pg.evaluate(f"(()=>{{const e=T.st.exp['{it['id']}'];return e.q45?e.q45.ops.indexOf(e.q45.ok):-1}})()")
+                    if i45 >= 0:
+                        await pg.click(f'button[data-f="r45"][data-v="{i45}"]')
+                    else:
+                        problemas.append(f"{it['id']}: vía penal sin pregunta del art. 45")
                 if s['via'] == 'adm':
                     await pg.click(f'button[data-f="grav"][data-v="{s["grav"]}"]')
                     await pg.click(f'button[data-f="act"][data-v="{s["acc"][0]}"]')
@@ -243,6 +250,17 @@ async def prueba_resolucion(b, w, h):
         R.ok(await pg.evaluate(f"T.estrellasLugar('{lug}')") == 2, f'{did}: dos estrellas al superarlo y completarlo')
         R.ok(not problemas and n == len(items) and 'Errores de este servicio' not in res,
              f'{did}: {n} de {len(items)} viñetas selladas y resueltas, todas correctas' + (f' · {problemas}' if problemas else ''))
+        if did == distritos[0]:
+            R.ok('Sanciona el Delegado del Gobierno' in res, 'la resolución dice quién sanciona (art. 32.1)')
+            await pg.click('#look')
+            await pg.wait_for_timeout(200)
+            R.ok(await pg.evaluate('T.st.mis.items.length') == len(items), '«Mirar la lámina» aún muestra los casos cerrados')
+            await pg.click('#back')
+            await pg.wait_for_timeout(200)
+            await distrito(pg, did)
+            R.ok(await pg.evaluate('T.st.mis.items.length') == 0, 'en la patrulla siguiente, los casos cerrados ya no salen')
+        if any(i['sol'].get('via') == 'pen' for i in items):
+            R.ok('Art. 45' in res, f'{did}: la resolución penal cita el apartado del art. 45 preguntado')
     R.ok(not pg.errores, f'sin errores JS {pg.errores[:2]}')
     await ctx.close()
 
