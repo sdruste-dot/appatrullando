@@ -164,24 +164,28 @@ details{margin:6px 0 12px}summary{cursor:pointer;font-weight:700}
 #city .chead h2 .r{color:#c8102e}
 #city .chead p{margin:0;font:600 13px 'Archivo Narrow',sans-serif;color:#5e584e;letter-spacing:.08em;text-transform:uppercase}
 #city .cwrap{flex:1;min-height:0;display:flex;gap:14px;align-items:stretch}
-#cmap{flex:1;min-width:0;width:100%;height:100%;mix-blend-mode:multiply;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-#ccard{width:300px;flex:none;align-self:center;background:#fbf9f4;border:2.5px solid #161616;box-shadow:5px 5px 0 #161616;padding:16px 18px;border-radius:3px}
+#ccard{position:relative;z-index:60;width:300px;flex:none;align-self:center;background:#fbf9f4;border:2.5px solid #161616;box-shadow:5px 5px 0 #161616;padding:16px 18px;border-radius:3px}
 #ccard h3{margin:0 0 8px;font:800 22px/1.05 Archivo,sans-serif}
 #ccard p{margin:0 0 10px}
 #ccard .hint{color:#5e584e}
-#cmap .mb{cursor:pointer}
-#cmap .lift{transition:transform .2s ease}
-#cmap .hole{fill:#9b9383;opacity:0;transition:opacity .2s;pointer-events:none}#cmap .lift image{pointer-events:none}
-#cmap .hitz{fill:transparent}
-#cmap .mb.hov .lift,#cmap .mb.up .lift{transform:translateY(-18px)}
-#cmap .mb.hov .hole,#cmap .mb.up .hole{opacity:1}
-#cmap .ml{pointer-events:none}
-#cmap .mlin{transition:transform .2s ease}
-#cmap .ml.hov .mlin,#cmap .ml.up .mlin{transform:translateY(-18px)}
-#cmap .ml rect{fill:#fbf9f4;stroke:#161616;stroke-width:2}
-#cmap .ml text{font:800 17px Archivo,sans-serif;fill:#161616}
-#cmap .ml.up rect{fill:#161616}#cmap .ml.up text{fill:#fbf9f4}
-@media (max-width:820px),(max-aspect-ratio:5/4){#city .cwrap{flex-direction:column;gap:10px}#cmap{flex:none;height:calc((100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right))*676/1245);max-height:60dvh}#ccard{width:auto;align-self:stretch;overflow:auto;min-height:0}}
+#cmapbox{flex:1 1 0;min-width:0;min-height:0;align-self:stretch;display:flex;align-items:center;justify-content:center;overflow:visible}
+#cmap{position:relative;flex:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;--lift:-18px}
+#cmap img{position:absolute;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none}
+#cmap .mb{position:absolute}
+#cmap .mb img,#cmap .lift{position:absolute;left:0;top:0;width:100%;height:100%}
+#cmap .lift{transition:transform .18s ease-out;will-change:transform}
+#cmap .sh{opacity:0;transition:opacity .18s}
+#cmap .mb.hov .lift,#cmap .mb.up .lift{transform:translate3d(0,var(--lift),0)}
+#cmap .mb.hov .sh,#cmap .mb.up .sh{opacity:1}
+#cmap .mb.hov,#cmap .mb.up{z-index:30!important}
+#cmap .mlabs{position:absolute;inset:0;z-index:40;pointer-events:none}
+#cmap .ml{position:absolute;transform:translate(-50%,-50%)}
+#cmap .mlin{display:inline-block;white-space:nowrap;background:#fbf9f4;border:2px solid #161616;border-radius:3px;padding:2px 9px;font:800 clamp(10px,1.35vw,15px) Archivo,sans-serif;color:#161616;transition:transform .18s ease-out;will-change:transform}
+#cmap .ml.hov .mlin,#cmap .ml.up .mlin{transform:translate3d(0,var(--lift),0)}
+#cmap .ml.up .mlin{background:#161616;color:#fbf9f4}
+#cmap .hits{position:absolute;inset:0;width:100%;height:100%;z-index:50}
+#cmap .hitz{fill:transparent;cursor:pointer}
+@media (max-width:820px),(max-aspect-ratio:5/4){#city .cwrap{flex-direction:column;gap:10px}#cmapbox{flex:none;height:min(60dvh,calc((100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right))*676/1245))}#ccard{width:auto;align-self:stretch;overflow:auto;min-height:0}}
 .stars{color:#b0861c;font-size:19px;letter-spacing:.06em;white-space:nowrap}.stars .e{color:#c4bba8}
 .bar{margin:-6px 0 10px}
 .esc{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:14px 0}
@@ -236,7 +240,7 @@ details{margin:6px 0 12px}summary{cursor:pointer;font-weight:700}
 </div>
 <div id="city" role="dialog" aria-label="Mapa de la ciudad">
  <div class="chead"><h2>La <span class="r">Z</span>iudad</h2><p>Conquista la ciudad</p></div>
- <div class="cwrap"><svg id="cmap" viewBox="10 96 1245 676" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Mapa de la ciudad por barrios"></svg><div id="ccard" aria-live="polite"></div></div>
+ <div class="cwrap"><div id="cmapbox"><div id="cmap" role="img" aria-label="Mapa de la ciudad por barrios"></div></div><div id="ccard" aria-live="polite"></div></div>
 </div>
 <div class="ov" id="menu"><div class="dlg" id="menuBody"><h2>Cargando…</h2></div></div>
 <div class="ov" id="cfm"><div class="dlg">

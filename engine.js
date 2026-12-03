@@ -1116,30 +1116,41 @@ const estrellasTxt=(n,max)=>`<span class="stars" aria-label="${n} de ${max} estr
 const MS=1264/2400,MP=(u,v)=>[(1200+(u-v)*96)*MS,(230+(u+v)*48)*MS];
 function huella(z){const [u0,u1,v0,v1]=z;return [MP(u0,v1),MP(u1,v1),MP(u1,v0),MP(u0,v0)]}/* izquierda, abajo, derecha, arriba */
 let selB=null;
+/* v0.18.1: el mapa son capas ya recortadas (herramientas/mapa/capas.py): base en gris y, por barrio, su recorte en gris y
+   a color y su sombra. El color por estrellas es la opacidad del recorte a color, y elevar es mover la capa: nada de
+   filtros ni máscaras al animar, que era lo que daba lag. El toque va en una capa SVG transparente encima, con la huella
+   de cada zona. La capa elegida pasa delante con z-index, sin mover nodos (moverlos hacía perder el clic). */
+const MV=[10,96,1245,676];
+const MAPA_CAJAS={"parque_norte":[484,112,442,232],"extrarradio":[805,278,442,229],"ribera":[364,194,698,368],"ensanche":[17,260,546,287],"barrio_nuevo":[463,365,482,284],"casco":[281,466,391,218],"comisaria":[553,611,227,124]};/* fondos/mapa/capas.json *//* recorte visible del mapa, en píxeles de la imagen */
+const pc=(v,t)=>f1(v/t*100*1000)/1000+'%';
 function mapa(){if(!load(KAV,false))return aviso(mapa);
  document.getElementById('menu').classList.remove('show');
- const Z=[...BARRIOS,COMISARIA];const sat=b=>{if(b===COMISARIA)return 1;const e=estrellasBarrio(b.id);return .12+.88*e.n/e.max};
+ const Z=[...BARRIOS,COMISARIA];
+ const sat=b=>{if(b===COMISARIA)return 1;const e=estrellasBarrio(b.id);return e.n/e.max};
  const orden=Z.slice().sort((a,b)=>(a.z[0]+a.z[2])-(b.z[0]+b.z[2]));/* de atrás adelante */
- let defs=`<filter id="mbase"><feColorMatrix type="saturate" values=".12"/></filter>`,capas='',rot='';
- orden.forEach(b=>{const s=sat(b);defs+=`<mask id="mk-${b.id}" maskUnits="userSpaceOnUse" x="0" y="0" width="1264" height="848"><image href="fondos/mapa/${b.id}.png" width="1264" height="848"/></mask><filter id="ms-${b.id}"><feColorMatrix type="saturate" values="${f1(s*100)/100}"/></filter>`;
-  capas+=`<g class="mb" data-b="${b.id}"><rect class="hole" width="1264" height="848" mask="url(#mk-${b.id})"/><g class="lift"><g mask="url(#mk-${b.id})"><image href="fondos/ciudad.jpg" width="1264" height="848" filter="url(#ms-${b.id})"/></g></g><polygon class="hitz" points="${pts(huella(b.z))}"/></g>`;
+ const caja=k=>{const [x,y,w,h]=MAPA_CAJAS[k];return `left:${pc(x-MV[0],MV[2])};top:${pc(y-MV[1],MV[3])};width:${pc(w,MV[2])};height:${pc(h,MV[3])}`};
+ let capas='',rot='',hits='';
+ orden.forEach((b,i)=>{const f='fondos/mapa/'+b.id;
+  capas+=`<div class="mb" data-b="${b.id}" style="${caja(b.id)};z-index:${i+1}"><img class="sh" src="${f}_s.webp" alt=""><div class="lift"><img src="${f}_g.webp" alt=""><img class="cl" src="${f}_c.webp" alt="" style="opacity:${f1(sat(b)*100)/100}"></div></div>`;
+  hits+=`<polygon class="hitz" data-b="${b.id}" points="${pts(huella(b.z))}"/>`;
   const [u0,u1,v0,v1]=b.z,c=MP((u0+u1)/2,(v0+v1)/2);
-  rot+=`<g class="ml" data-b="${b.id}" transform="translate(${f1(c[0])},${f1(c[1])})"><g class="mlin"><rect x="${-b.nombre.length*5.4-12}" y="-15" width="${b.nombre.length*10.8+24}" height="30" rx="3"/><text y="6" text-anchor="middle">${esc(b.nombre)}</text></g></g>`});
- const c=document.getElementById('city');
- c.querySelector('svg').innerHTML=`<defs>${defs}</defs><image href="fondos/ciudad.jpg" width="1264" height="848" filter="url(#mbase)"/>${capas}<g id="mlabs">${rot}</g>`;
+  rot+=`<div class="ml" data-b="${b.id}" style="left:${pc(c[0]-MV[0],MV[2])};top:${pc(c[1]-MV[1],MV[3])}"><span class="mlin">${esc(b.nombre)}</span></div>`});
+ const c=document.getElementById('city'),m=document.getElementById('cmap');
+ m.innerHTML=`<img class="base" src="fondos/mapa/base.jpg" alt="" style="left:${pc(-MV[0],MV[2])};top:${pc(-MV[1],MV[3])};width:${pc(1264,MV[2])};height:${pc(848,MV[3])}">${capas}<div class="mlabs">${rot}</div><svg class="hits" viewBox="${MV.join(' ')}" preserveAspectRatio="none">${hits}</svg>`;
  c.classList.add('show');
- const svgm=c.querySelector('svg');
- svgm.querySelectorAll('.mb').forEach(g=>{const id=g.dataset.b;
+ m.querySelectorAll('.hitz').forEach(g=>{const id=g.dataset.b;
   g.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')marcar(id,'hov',true)});
   g.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')marcar(id,'hov',false)});
   g.addEventListener('click',e=>{e.stopPropagation();elegirB(id)})});
- svgm.onclick=()=>elegirB(null);
- elegirB(selB)}
-/* Solo se reordena (para que la capa elevada quede delante de las otras capas, pero detrás de los rótulos) al elegir, nunca al pasar el ratón: mover el nodo entre
-   el «mousedown» y el «mouseup» hace que el navegador pierda el clic. */
-function marcar(id,cl,on){document.querySelectorAll(`#city [data-b="${id}"]`).forEach(el=>{el.classList.toggle(cl,on);if(!on||cl!=='up')return;const labs=document.getElementById('mlabs');
-  if(el.classList.contains('mb')){if(el.nextElementSibling!==labs)labs.parentNode.insertBefore(el,labs)}else if(labs.lastElementChild!==el)labs.appendChild(el)})}
-function elegirB(id){selB=id;document.querySelectorAll('#city .up').forEach(el=>el.classList.remove('up'));if(id)marcar(id,'up',true);
+ m.querySelector('.hits').onclick=()=>elegirB(null);
+ elegirB(selB);fitMapa();requestAnimationFrame(fitMapa)}
+function fitMapa(){const box=document.getElementById('cmapbox'),m=document.getElementById('cmap');if(!box||!m)return;
+ const r=box.getBoundingClientRect();let w=r.width,h=w*MV[3]/MV[2];if(h>r.height&&r.height>0){h=r.height;w=h*MV[2]/MV[3]}
+ m.style.width=w+'px';m.style.height=h+'px';m.style.setProperty('--lift',(-18*w/MV[2]).toFixed(2)+'px')}
+addEventListener('resize',()=>{if(document.getElementById('city').classList.contains('show'))fitMapa()});
+if(self.ResizeObserver)new ResizeObserver(()=>{if(document.getElementById('city').classList.contains('show'))fitMapa()}).observe(document.getElementById('cmapbox'));
+function marcar(id,cl,on){document.querySelectorAll(`#cmap [data-b="${id}"]`).forEach(el=>el.classList.toggle(cl,on))}
+function elegirB(id){selB=id;document.querySelectorAll('#cmap .up').forEach(el=>el.classList.remove('up'));if(id)marcar(id,'up',true);
  const card=document.getElementById('ccard');
  if(!id){const tot=BARRIOS.reduce((a,b)=>{const e=estrellasBarrio(b.id);return [a[0]+e.n,a[1]+e.max]},[0,0]);
   card.innerHTML=`<h3>La ciudad</h3><p>Toca un barrio para ver su ficha. Todo se puede patrullar desde el principio: las estrellas marcan lo que ya has hecho, no lo bien que lo has hecho.</p><p><strong>${tot[0]}</strong> de ${tot[1]} estrellas en la ciudad.</p><p class="hint">Los barrios ganan color con cada estrella.</p>`;return}
