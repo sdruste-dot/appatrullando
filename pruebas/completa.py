@@ -240,6 +240,52 @@ async def prueba_academia(b):
     await ctx.close()
 
 
+async def prueba_multiley(b):
+    """v0.19: con dos leyes activas, el expediente empieza por la norma y cada ley trae sus pasos."""
+    print('\n6. Varias leyes (paquete de prueba, solo en la copia de pruebas)')
+    import json as _j, os as _o
+    c = copia_con_gancho()
+    pr = {'formato': 2, 'paquete': 'PRUEBA', 'lote': '0', 'ley': {'id': 'prueba', 'nombre': 'Prueba'},
+          'expediente': {'sin': 'Sin infracción de prueba', 'via': {'q': '¿Por qué vía?', 'ops': {'adm': 'Administrativa', 'pen': 'Penal'}},
+                         'ramas': {'adm': [{'id': 'calif', 'q': '¿Calificación?', 'etq': 'Calificación', 'ops': 'vineta'},
+                                           {'id': 'acc', 'q': '¿Qué haces?', 'ops': ['Denuncia', 'Nada']}], 'pen': []}},
+          'citas': {'1.1': 'Texto de prueba.'},
+          'vinetas': [{'id': 'PR-1', 'regla': '1.1', 'tipo': 'hallazgo', 'hueco': 'plaza', 'duracion': 'continuo',
+                       'beats': ['Un hombre hace algo raro.'], 'info': {'tipo': 'voz', 'texto': '—Nada.'},
+                       'sol': {'via': 'adm', 'calif': 'Leve', 'acc': 'Denuncia'}, 'opciones': {'calif': ['Muy grave', 'Grave', 'Leve']},
+                       'why': 'Prueba.', '_c': ['1.1'], 'dibujo': [[['p', 0, 0, {}]]]}]}
+    _j.dump(pr, open(_o.path.join(c, 'dlc', 'prueba.json'), 'w'), ensure_ascii=False)
+    _j.dump({'formato': 2, 'paquetes': ['lopsc.json', 'prueba.json']}, open(_o.path.join(c, 'dlc', 'index.json'), 'w'))
+    srv = servir(c, PUERTO + 7)
+    ctx = await b.new_context(viewport={'width': 1300, 'height': 850})
+    pg = await ctx.new_page()
+    pg.errores = []
+    pg.on('pageerror', lambda e: pg.errores.append(str(e)))
+    await pg.goto(f'http://localhost:{PUERTO + 7}/')
+    await pg.wait_for_timeout(1000)
+    await pg.evaluate("localStorage.setItem('inv.aviso.v2','true')")
+    R.ok(await pg.evaluate("Object.keys(T.DLCS).join(',')") == 'lopsc,prueba' and await pg.evaluate("T.VIN.length") == 58, 'se cargan los dos paquetes')
+    await pg.evaluate("document.getElementById('title').classList.add('off');T.st.mis.items.push({v:T.VIN.find(v=>v.id==='PR-1'),slot:[6,6],s:0});T.st.sel='PR-1';T.st.m=0")
+    await pg.evaluate("document.querySelector('#tlab button[data-m=\"0\"]').click()")
+    await pg.wait_for_timeout(200)
+    await pg.click('#seal')
+    R.ok(await pg.is_visible('button[data-f="ley"][data-v="prueba"]') and await pg.is_visible('button[data-f="ley"][data-v="lopsc"]'), 'con dos leyes, el primer paso es la norma')
+    await pg.click('button[data-f="ley"][data-v="prueba"]')
+    await pg.click('button[data-f="via"][data-v="adm"]')
+    R.ok(await pg.locator('button[data-f="calif"]').count() == 3, 'las opciones de un paso pueden venir de la viñeta')
+    await pg.click('button[data-f="calif"][data-v="Leve"]')
+    await pg.click('button[data-f="acc"][data-v="Denuncia"]')
+    R.ok(await pg.evaluate("T.st.exp['PR-1'].r.acc") == 'Denuncia' and 'completo' in await pg.inner_text('#panel .exp .hint'), 'el expediente de otra ley se completa con sus pasos')
+    await pg.click('#close')
+    await pg.click('#cfmYes')
+    await pg.wait_for_timeout(300)
+    res = await pg.inner_text('#resBody')
+    R.ok('Correcto' in res and 'Texto de prueba.' in res and 'Prueba' in res, 'se corrige con su ley y cita su texto')
+    R.ok(not pg.errores, f'sin errores JS {pg.errores[:2]}')
+    await ctx.close()
+    srv.shutdown()
+
+
 async def prueba_resolucion(b, w, h):
     etiqueta = 'escritorio' if w > 700 else 'móvil'
     print(f'\n4. Resolución completa ({etiqueta})')
@@ -283,17 +329,17 @@ async def prueba_resolucion(b, w, h):
             else:
                 s = it['sol']
                 await pg.click('#seal')
-                await pg.click(f'button[data-f="via"][data-v="{VIA[s["via"]]}"]')
+                await pg.click(f'button[data-f="via"][data-v="{s["via"]}"]')
                 if s['via'] == 'pen':
-                    # v0.16: pregunta del art. 45 tras la vía penal
-                    i45 = await pg.evaluate(f"(()=>{{const e=T.st.exp['{it['id']}'];return e.q45?e.q45.ops.indexOf(e.q45.ok):-1}})()")
+                    # v0.16: pregunta del art. 45 tras la vía penal (paso de banco «q45»)
+                    i45 = await pg.evaluate(f"(()=>{{const e=T.st.exp['{it['id']}'];const B=e.bk&&e.bk.q45;return B?B.ops.indexOf(B.ok):-1}})()")
                     if i45 >= 0:
-                        await pg.click(f'button[data-f="r45"][data-v="{i45}"]')
+                        await pg.click(f'button[data-f="q45"][data-i="{i45}"]')
                     else:
                         problemas.append(f"{it['id']}: vía penal sin pregunta del art. 45")
                 if s['via'] == 'adm':
                     await pg.click(f'button[data-f="grav"][data-v="{s["grav"]}"]')
-                    await pg.click(f'button[data-f="act"][data-v="{s["acc"][0]}"]')
+                    await pg.click(f'button[data-f="acc"][data-v="{s["acc"][0]}"]')
                 if 'completo' not in await pg.inner_text('#panel .exp .hint'):
                     problemas.append(f"{it['id']}: el expediente no se completa")
         await pg.click('#close')
@@ -329,6 +375,7 @@ async def main():
         await prueba_sync(b)
         await prueba_patrulla(b)
         await prueba_academia(b)
+        await prueba_multiley(b)
         await prueba_resolucion(b, 1300, 850)
         await prueba_resolucion(b, 390, 844)
         await b.close()

@@ -1,0 +1,700 @@
+{
+ "kit": [
+  "altavoz",
+  "ambu",
+  "bici",
+  "bolsita",
+  "bomberos",
+  "bus",
+  "buzon",
+  "camilla",
+  "camion",
+  "carro",
+  "cartel",
+  "carteles",
+  "cinta",
+  "coche",
+  "cont",
+  "cubo",
+  "estallido",
+  "haz",
+  "heli",
+  "humillo",
+  "humo",
+  "humorojo",
+  "latas",
+  "latasuelo",
+  "macetas",
+  "manta",
+  "mesaplegable",
+  "mesavolcada",
+  "neum",
+  "nevera",
+  "pancarta",
+  "panel",
+  "perro",
+  "pintada",
+  "rotulo",
+  "ruido",
+  "silla",
+  "sofa",
+  "valla",
+  "vallacaida",
+  "vallaobra",
+  "vecino"
+ ],
+ "fallback": {
+  "plaza": [
+   "parque",
+   "plazoleta",
+   "explanada",
+   "patio"
+  ],
+  "parque": [
+   "plaza"
+  ],
+  "parada": [
+   "plaza"
+  ],
+  "terraza": [
+   "plaza"
+  ],
+  "recorrido": [
+   "plaza"
+  ],
+  "monumento": [
+   "plaza"
+  ],
+  "plazoleta": [
+   "plaza"
+  ],
+  "explanada": [
+   "plaza"
+  ],
+  "patio": [
+   "plaza"
+  ],
+  "puesto": [
+   "plaza"
+  ],
+  "descampado": [
+   "solar",
+   "plaza"
+  ],
+  "solar": [
+   "descampado",
+   "plaza"
+  ],
+  "pista": [
+   "plaza"
+  ],
+  "barra": [
+   "plaza"
+  ],
+  "reservado": [
+   "plaza"
+  ],
+  "cruce": [
+   "plaza"
+  ],
+  "gasolinera": [
+   "plaza"
+  ],
+  "anden": [
+   "plaza"
+  ],
+  "chatarreria": [
+   "solar"
+  ],
+  "calzada_y": [
+   "aparcamiento"
+  ],
+  "aparcamiento": [
+   "calzada_y"
+  ]
+ },
+ "lugares": {
+  "bares": {
+   "nombre": "Calle de bares",
+   "barrio": "casco",
+   "turno": "madrugada",
+   "horas": [
+    "02:40",
+    "02:50",
+    "03:00"
+   ],
+   "noche": true,
+   "obras": true,
+   "comisaria": false,
+   "huecos": {
+    "portal_local": 6,
+    "plaza": 6,
+    "plazoleta": 4,
+    "terraza": 1,
+    "calzada_y": 2
+   }
+  },
+  "mercadillo": {
+   "nombre": "Mercadillo en la calle comercial",
+   "barrio": "ribera",
+   "turno": "mañana",
+   "horas": [
+    "10:20",
+    "10:30",
+    "10:40"
+   ],
+   "noche": false,
+   "obras": true,
+   "comisaria": false,
+   "huecos": {
+    "puesto": 9,
+    "plaza": 5,
+    "portal_local": 4,
+    "calzada_y": 2
+   }
+  },
+  "patio": {
+   "nombre": "Patio de manzana",
+   "barrio": "casco",
+   "turno": "tarde",
+   "horas": [
+    "17:10",
+    "17:20",
+    "17:30"
+   ],
+   "noche": false,
+   "obras": true,
+   "comisaria": false,
+   "huecos": {
+    "portal_local": 4,
+    "portal_x": 2,
+    "patio": 6,
+    "calzada_y": 3,
+    "plaza": 3
+   }
+  },
+  "cortes": {
+   "nombre": "Explanada de las Cortes",
+   "barrio": "barrio_nuevo",
+   "turno": "tarde",
+   "horas": [
+    "18:30",
+    "18:40",
+    "18:50"
+   ],
+   "noche": false,
+   "obras": true,
+   "comisaria": false,
+   "huecos": {
+    "explanada": 9,
+    "parque": 2,
+    "portal_local": 1,
+    "calzada_y": 2,
+    "parada": 1,
+    "plaza": 2
+   }
+  },
+  "discoteca": {
+   "nombre": "Interior de una discoteca",
+   "barrio": "casco",
+   "turno": "madrugada",
+   "horas": [
+    "03:30",
+    "03:40",
+    "03:50"
+   ],
+   "noche": true,
+   "obras": true,
+   "comisaria": false,
+   "huecos": {
+    "barra": 3,
+    "pista": 5,
+    "reservado": 2,
+    "aseos": 1,
+    "salida": 1,
+    "entrada": 1,
+    "dj": 1,
+    "plaza": 3
+   }
+  },
+  "rotonda": {
+   "nombre": "Gran rotonda",
+   "barrio": "ensanche",
+   "turno": "mañana",
+   "horas": [
+    "08:40",
+    "08:50",
+    "09:00"
+   ],
+   "noche": false,
+   "obras": true,
+   "comisaria": false,
+   "huecos": {
+    "rotonda": 6,
+    "calzada": 4,
+    "calzada_y": 2,
+    "cruce": 3,
+    "gasolinera": 2,
+    "parada": 1,
+    "aparcamiento": 3,
+    "plaza": 3
+   }
+  },
+  "subestacion": {
+   "nombre": "Subestación y paso a nivel",
+   "barrio": "extrarradio",
+   "turno": "noche",
+   "horas": [
+    "23:20",
+    "23:30",
+    "23:40"
+   ],
+   "noche": true,
+   "obras": true,
+   "comisaria": false,
+   "huecos": {
+    "vias": 3,
+    "valla": 2,
+    "paso": 2,
+    "calzada_y": 3,
+    "descampado": 4,
+    "anden": 1,
+    "plaza": 1
+   }
+  },
+  "colegio": {
+   "nombre": "Salida del colegio",
+   "barrio": "ensanche",
+   "turno": "mediodía",
+   "horas": [
+    "13:50",
+    "14:00",
+    "14:10"
+   ],
+   "noche": false,
+   "obras": true,
+   "comisaria": false,
+   "huecos": {
+    "puerta_colegio": 1,
+    "plaza": 5,
+    "calzada": 5,
+    "parque": 3,
+    "patio": 2,
+    "terraza": 1
+   }
+  },
+  "aparcamiento": {
+   "nombre": "Aparcamiento del centro comercial",
+   "barrio": "extrarradio",
+   "turno": "tarde",
+   "horas": [
+    "19:10",
+    "19:20",
+    "19:30"
+   ],
+   "noche": false,
+   "obras": true,
+   "comisaria": false,
+   "huecos": {
+    "aparcamiento": 11,
+    "calzada": 5,
+    "portal_local": 2,
+    "carga": 1,
+    "plaza": 3
+   }
+  },
+  "poligono": {
+   "nombre": "Polígono industrial",
+   "barrio": "extrarradio",
+   "turno": "noche",
+   "horas": [
+    "01:10",
+    "01:20",
+    "01:30"
+   ],
+   "noche": true,
+   "obras": true,
+   "comisaria": false,
+   "huecos": {
+    "calzada": 9,
+    "portal_local": 4,
+    "solar": 4,
+    "chatarreria": 2,
+    "plaza": 2
+   }
+  },
+  "puente": {
+   "nombre": "Puente de la avenida",
+   "barrio": "ribera",
+   "turno": "tarde",
+   "horas": [
+    "18:10",
+    "18:20",
+    "18:30"
+   ],
+   "noche": false,
+   "obras": true,
+   "comisaria": false,
+   "huecos": {
+    "calzada": 5,
+    "plaza": 6,
+    "embarcadero": 2,
+    "skate": 3,
+    "parque": 2
+   }
+  },
+  "residuos": {
+   "nombre": "Punto limpio",
+   "barrio": "extrarradio",
+   "turno": "mañana",
+   "horas": [
+    "09:40",
+    "09:50",
+    "10:00"
+   ],
+   "noche": false,
+   "obras": true,
+   "comisaria": false,
+   "huecos": {
+    "calzada": 4,
+    "plaza": 3,
+    "recinto": 5,
+    "bascula": 1,
+    "carga": 3
+   }
+  },
+  "estadio": {
+   "nombre": "Estadio en día de partido",
+   "barrio": "parque_norte",
+   "turno": "noche",
+   "horas": [
+    "20:20",
+    "20:30",
+    "20:40"
+   ],
+   "noche": true,
+   "obras": true,
+   "comisaria": false,
+   "huecos": {
+    "explanada": 7,
+    "portal_local": 3,
+    "taquilla": 1,
+    "plaza": 2
+   }
+  },
+  "feria": {
+   "nombre": "Recinto ferial",
+   "barrio": "parque_norte",
+   "turno": "madrugada",
+   "horas": [
+    "00:40",
+    "00:50",
+    "01:00"
+   ],
+   "noche": true,
+   "obras": true,
+   "comisaria": false,
+   "huecos": {
+    "plaza": 7,
+    "caseta": 3,
+    "atraccion": 2,
+    "entrada": 1
+   }
+  },
+  "parque": {
+   "nombre": "Parque grande",
+   "barrio": "parque_norte",
+   "turno": "mañana",
+   "horas": [
+    "11:10",
+    "11:20",
+    "11:30"
+   ],
+   "noche": false,
+   "obras": true,
+   "comisaria": false,
+   "huecos": {
+    "parque": 5,
+    "plaza": 4,
+    "canina": 2,
+    "pista": 2,
+    "estanque": 1
+   }
+  },
+  "piscina": {
+   "nombre": "Piscina municipal",
+   "barrio": "parque_norte",
+   "turno": "mediodía",
+   "horas": [
+    "13:20",
+    "13:30",
+    "13:40"
+   ],
+   "noche": false,
+   "obras": true,
+   "comisaria": false,
+   "huecos": {
+    "cesped": 5,
+    "borde": 5,
+    "entrada": 1,
+    "vestuario": 2,
+    "plaza": 2
+   }
+  },
+  "obras_calle": {
+   "nombre": "Calle en obras",
+   "barrio": "barrio_nuevo",
+   "turno": "mañana",
+   "horas": [
+    "08:20",
+    "08:30",
+    "08:40"
+   ],
+   "noche": false,
+   "obras": true,
+   "comisaria": false,
+   "huecos": {
+    "calzada": 4,
+    "obra": 3,
+    "plaza": 5,
+    "portal_local": 3,
+    "plazoleta": 2
+   }
+  },
+  "garaje": {
+   "nombre": "Bloque con garaje",
+   "barrio": "barrio_nuevo",
+   "turno": "noche",
+   "horas": [
+    "02:10",
+    "02:20",
+    "02:30"
+   ],
+   "noche": true,
+   "obras": true,
+   "comisaria": false,
+   "huecos": {
+    "portal_local": 2,
+    "rampa": 2,
+    "aparcamiento": 4,
+    "plaza": 4,
+    "calzada": 3,
+    "trastero": 1
+   }
+  },
+  "esquina": {
+   "nombre": "Esquina comercial",
+   "barrio": "barrio_nuevo",
+   "turno": "tarde",
+   "horas": [
+    "19:40",
+    "19:50",
+    "20:00"
+   ],
+   "noche": false,
+   "obras": true,
+   "comisaria": false,
+   "huecos": {
+    "portal_local": 4,
+    "portal_x": 2,
+    "plaza": 5,
+    "calzada": 3,
+    "calzada_y": 2,
+    "terraza": 1,
+    "plazoleta": 2
+   }
+  },
+  "avenida": {
+   "nombre": "Avenida con carril bus",
+   "barrio": "ribera",
+   "turno": "mañana",
+   "horas": [
+    "09:00",
+    "09:10",
+    "09:20"
+   ],
+   "noche": false,
+   "obras": true,
+   "comisaria": false,
+   "huecos": {
+    "calzada": 9,
+    "carril_bici": 2,
+    "parada": 2,
+    "plaza": 5,
+    "mediana": 2,
+    "cruce": 2
+   }
+  },
+  "comisaria": {
+   "nombre": "Comisaría",
+   "barrio": null,
+   "turno": "mañana",
+   "horas": [
+    "08:00",
+    "08:10",
+    "08:20"
+   ],
+   "noche": false,
+   "obras": true,
+   "comisaria": true,
+   "huecos": {
+    "plaza": 5,
+    "portal_local": 1
+   }
+  },
+  "estacion": {
+   "nombre": "Estación de autobuses",
+   "barrio": "ensanche",
+   "turno": "noche",
+   "horas": [
+    "23:50",
+    "00:00",
+    "00:10"
+   ],
+   "noche": true,
+   "obras": false,
+   "comisaria": false,
+   "huecos": {
+    "parada": 4,
+    "calzada": 5,
+    "portal_local": 4,
+    "terraza": 1,
+    "plaza": 4,
+    "parque": 1
+   }
+  },
+  "rio": {
+   "nombre": "Paseo del río",
+   "barrio": "ribera",
+   "turno": "tarde",
+   "horas": [
+    "18:10",
+    "18:20",
+    "18:30"
+   ],
+   "noche": false,
+   "obras": false,
+   "comisaria": false,
+   "huecos": {
+    "parque": 5,
+    "plaza": 5,
+    "calzada": 6,
+    "terraza": 1,
+    "parada": 1,
+    "portal_local": 3
+   }
+  },
+  "procesion": {
+   "nombre": "Día de procesión en el casco viejo",
+   "barrio": "casco",
+   "turno": "mediodía",
+   "horas": [
+    "12:40",
+    "12:50",
+    "13:00"
+   ],
+   "noche": false,
+   "obras": false,
+   "comisaria": false,
+   "huecos": {
+    "recorrido": 7,
+    "monumento": 1,
+    "plaza": 4
+   }
+  },
+  "hospital": {
+   "nombre": "Glorieta del hospital",
+   "barrio": "ensanche",
+   "turno": "mañana",
+   "horas": [
+    "11:10",
+    "11:20",
+    "11:30"
+   ],
+   "noche": false,
+   "obras": false,
+   "comisaria": false,
+   "huecos": {
+    "portal_local": 3,
+    "parque": 3,
+    "plaza": 2,
+    "terraza": 1,
+    "parada": 3,
+    "calzada": 5
+   }
+  }
+ },
+ "distritos": [
+  {
+   "id": "estacion",
+   "lugar": "estacion",
+   "n": 17
+  },
+  {
+   "id": "rio",
+   "lugar": "rio",
+   "n": 17
+  },
+  {
+   "id": "hospital",
+   "lugar": "hospital",
+   "n": 14
+  },
+  {
+   "id": "procesion",
+   "lugar": "procesion",
+   "n": 9
+  }
+ ],
+ "persona": {
+  "arm": [
+   "none",
+   "hold",
+   "up",
+   "aim",
+   "phone",
+   "cross",
+   "punch"
+  ],
+  "item": [
+   "bate",
+   "bengala",
+   "boletin",
+   "bolsabate",
+   "bottle",
+   "cadena",
+   "cafe",
+   "camara",
+   "carabina",
+   "cirio",
+   "correa",
+   "espray",
+   "laser",
+   "lata",
+   "liar",
+   "linterna",
+   "megafono",
+   "navaja",
+   "porro",
+   "tambor"
+  ],
+  "flags": [
+   "flip",
+   "hair",
+   "cap",
+   "sit",
+   "uni",
+   "hood",
+   "kid",
+   "bombero",
+   "tunica",
+   "tec",
+   "gabardina",
+   "chaleco",
+   "caida",
+   "abre",
+   "bowler"
+  ],
+  "z": "altura en px (subido a algo)"
+ }
+}

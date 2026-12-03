@@ -5785,9 +5785,13 @@
   }
  ],
  "autoridad": {
-  "Leve · art. 37": "el Delegado del Gobierno",
-  "Grave · art. 36": "el Delegado del Gobierno",
-  "Muy grave · art. 35": "el Secretario de Estado de Seguridad (grado mínimo o medio; en grado máximo, el Ministro del Interior)"
+  "por": "grav",
+  "ref": "art. 32.1 LOPSC",
+  "valores": {
+   "Leve · art. 37": "el Delegado del Gobierno",
+   "Grave · art. 36": "el Delegado del Gobierno",
+   "Muy grave · art. 35": "el Secretario de Estado de Seguridad (grado mínimo o medio; en grado máximo, el Ministro del Interior)"
+  }
  },
  "tipificacion": {
   "adm": "Los hechos constituyen una infracción {calif} de la LOPSC, castigada con multa de {multa}. La sanción corresponde a {autoridad}. Actuación: {accion}.",
@@ -5832,7 +5836,8 @@
     }
    },
    "accion": {
-    "por": "acc",
+    "por": "paso",
+    "paso": "acc",
     "cita": null
    },
    "diligencia": {
@@ -5855,6 +5860,49 @@
     ],
     "cita": "45.2#1"
    }
+  }
+ },
+ "formato": 2,
+ "expediente": {
+  "sin": "Sin infracción LOPSC",
+  "via": {
+   "q": "¿Por qué vía?",
+   "ops": {
+    "pen": "Vía penal · atestado",
+    "adm": "Vía administrativa · denuncia"
+   }
+  },
+  "ramas": {
+   "adm": [
+    {
+     "id": "grav",
+     "q": "¿Qué gravedad y qué artículo?",
+     "etq": "Gravedad y artículo",
+     "ops": [
+      "Muy grave · art. 35",
+      "Grave · art. 36",
+      "Leve · art. 37"
+     ]
+    },
+    {
+     "id": "acc",
+     "q": "¿Qué haces?",
+     "etq": "Qué haces",
+     "ops": [
+      "Denuncia",
+      "Denuncia, intervención cautelar y acta",
+      "Denuncia y traslado para identificación",
+      "Requerimiento previo",
+      "Comunicar al Ministerio Fiscal (menor de 14)"
+     ]
+    }
+   ],
+   "pen": [
+    {
+     "id": "q45",
+     "banco": "penal45"
+    }
+   ]
   }
  }
 }
