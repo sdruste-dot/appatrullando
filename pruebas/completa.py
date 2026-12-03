@@ -214,6 +214,28 @@ async def prueba_academia(b):
     await pg.click('#toMenu')
     await pg.wait_for_timeout(200)
     R.ok(await pg.is_visible('#goRep'), '«Volver» del repaso lleva a la academia')
+    # persecución: todo bien → detenido; con un fallo, aparece en el resumen con su cita
+    cola_antes = await pg.evaluate("localStorage.getItem('inv5.cola')")
+    for fallar in (False, True):
+        await pg.click('#perOtra' if fallar else '#goPer')
+        await pg.wait_for_timeout(200)
+        primero = True
+        for _ in range(60):
+            fin = await pg.evaluate("T.per.fin")
+            if fin:
+                break
+            ok, ops = await pg.evaluate("(()=>{const F=T.per.frases[T.per.f],h=F.huecos[T.per.h];return [h.ok,h.ops]})()")
+            elige = ok if not (fallar and primero) else next(o for o in ops if o != ok)
+            primero = False
+            await pg.click(f'[data-po="{ops.index(elige)}"]')
+            await pg.wait_for_timeout(60)
+        fin = await pg.evaluate("T.per.fin")
+        txt = await pg.inner_text('#menuBody')
+        if not fallar:
+            R.ok(fin == 'detenido' and 'No has fallado' in txt, f'persecución sin fallos: {fin}')
+        else:
+            R.ok('Lo que has fallado' in txt and 'Pusiste' in txt, 'persecución con un fallo: sale en el resumen')
+    R.ok(await pg.evaluate("localStorage.getItem('inv5.cola')") == cola_antes, 'la persecución no toca la cola')
     R.ok(not pg.errores, f'sin errores JS {pg.errores[:2]}')
     await ctx.close()
 

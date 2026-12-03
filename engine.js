@@ -1167,11 +1167,70 @@ function academia(){if(!load(KAV,false))return aviso(academia);document.getEleme
  const n=[...cerrados()].filter(id=>DLC.vinetas.some(v=>v.id===id&&vActiva(v))).length;
  document.getElementById('menuBody').innerHTML=`<div class="bar"><button class="opt" id="toMap">← Mapa</button></div><h2>Academia</h2><p>Aquí no se ganan estrellas: se entrena. Lo que falles va a la cola de rescate, como en la calle.</p>
  <div class="mis"><h3>Repaso</h3><p>${n?`Casos ya cerrados en tus patrullas (${n}), mezclados en una lámina nueva: otro lugar, otra colocación. Hasta ${REPASO_MAX} por servicio.`:'Todavía no has cerrado ningún caso. Patrulla un escenario y vuelve.'}</p><button class="btn${n?'':' ghost'}" id="goRep"${n?'':' disabled'}>Repasar</button></div>
- ${self.persecucionHTML?self.persecucionHTML():''}
+ ${persecucionHTML()}
  <div class="mis jefe"><h3>Estreno de ley</h3><p>Casos nuevos de una sola ley, para estrenarla antes de mezclarla. Llegará con la segunda ley.</p></div>`;
  document.getElementById('menu').classList.add('show');document.getElementById('menuBody').scrollTop=0;
  document.getElementById('toMap').onclick=mapa;if(n)document.getElementById('goRep').onclick=()=>start('repaso');
- if(self.persecucionInit)self.persecucionInit()}
+ persecucionInit()}
+
+/* ---------- v0.18: Persecución (decisión 22) ----------
+   Modo de memorización de la Academia. Se monta la tipificación de casos ya cerrados, tramo a tramo, con la plantilla
+   del DLC (DLC.tipificacion): en cada hueco todas las opciones encajan igual en la frase, para que no se resuelva por la
+   gramática (§3.3). Cada acierto acorta distancia; cada fallo se la da al sospechoso, que además corre solo. Aquí sí hay
+   reloj: lo que se entrena es la soltura. Sin porcentajes: al final, detenido o escapado, y lo fallado con su cita.
+   No toca estrellas ni cola: lo que se memoriza aquí no es el juicio del caso. */
+const PER={casos:5,salida:25,vel:0.5,paso:4.5,castigo:4};
+let per=null;
+function persecucionHTML(){const n=perPool().length;
+ return `<div class="mis"><h3>Persecución</h3><p>${n?'Monta la tipificación de casos que ya has cerrado (calificación, multa, quién sanciona, actuación, art. 45) antes de que el sospechoso se escape. Aquí hay prisa.':'Hace falta haber cerrado algún caso de infracción.'}</p><button class="btn${n?'':' ghost'}" id="goPer"${n?'':' disabled'}>Empezar la persecución</button></div>`}
+function persecucionInit(){const b=document.getElementById('goPer');if(b&&!b.disabled)b.onclick=persecucion}
+function perPool(){if(!DLC||!DLC.tipificacion)return [];const c=cerrados();return DLC.vinetas.filter(v=>v.tipo==='hallazgo'&&c.has(v.id)&&vActiva(v)&&v.sol&&v.sol.via)}
+function perFrase(v,r){const T=DLC.tipificacion,adm=v.sol.via==='adm',pl=adm?T.adm:T.pen,H=T.huecos,art=v.regla.split('.')[0];
+ const trozos=[],huecos=[];let resto=pl.replace('{art}',art);
+ resto.split(/(\{\w+\})/).forEach(t=>{const m=t.match(/^\{(\w+)\}$/);if(!m){trozos.push(t);return}
+  const h=H[m[1]];let ok,malas;
+  if(h.por==='grav'){ok=h.valores[v.sol.grav];malas=[...new Set([...Object.values(h.valores),...(h.extra||[])])].filter(x=>x!==ok)}
+  else if(h.por==='acc'){ok=v.sol.acc[0];malas=SETS.act.filter(x=>!v.sol.acc.includes(x))}
+  else{ok=h.valor;malas=h.extra||[]}
+  const nota=h.nota&&h.nota[v.sol.grav];
+  huecos.push({id:m[1],ok,ops:shuffle([ok,...shuffle(malas,r).slice(0,3)],r),cita:h.cita,nota,r:null});trozos.push(huecos.length-1)});
+ return {v,trozos,huecos}}
+function persecucion(){const r=rng(Date.now()%100000),pool=shuffle(perPool(),r).slice(0,PER.casos);
+ per={frases:pool.map(v=>perFrase(v,r)),f:0,h:0,P:0,S:PER.salida,fin:null,t0:performance.now(),last:performance.now()};
+ per.total=per.frases.reduce((a,f)=>a+f.huecos.length,0);
+ perRender();requestAnimationFrame(perTick)}
+function perTick(now){if(!per||per.fin)return;const dt=(now-per.last)/1000;per.last=now;
+ if(document.getElementById('perPista')){per.S=Math.min(100,per.S+PER.vel*dt);if(per.S>=100)return perFin('escapa');perPista()}
+ requestAnimationFrame(perTick)}
+function perPista(){const el=document.getElementById('perPista');if(!el)return;
+ const P=Math.min(per.P,per.S-3);el.querySelector('.pp').style.left=P+'%';el.querySelector('.ps').style.left=per.S+'%'}
+function perRender(){const F=per.frases[per.f],v=F.v;
+ const frase=F.trozos.map(t=>typeof t==='string'?esc(t):(()=>{const h=F.huecos[t];if(h.r!=null)return `<b class="${h.r===h.ok?'pok':'pko'}">${esc(h.r===h.ok?h.r:h.ok)}</b>`;return t===per.h?'<b class="phole on">¿…?</b>':'<b class="phole">…</b>'})()).join('');
+ const h=F.huecos[per.h];
+ document.getElementById('menuBody').innerHTML=`<div class="bar"><button class="opt" id="perSalir">← Academia</button></div><h2>Persecución</h2>
+ <div class="pista" id="perPista"><span class="meta">Fin de la calle</span><span class="pp" title="Patrulla">🚓</span><span class="ps" title="Sospechoso">🏃</span></div>
+ <p class="hint">Caso ${per.f+1} de ${per.frases.length}</p>
+ <div class="rc"><p class="cap">${esc(v.beats.join(' '))}</p>${v.info?`<p class="hint">${esc(v.info.texto)}</p>`:''}</div>
+ <p class="frase">${frase}</p>
+ <div class="opts">${h.ops.map((o,i)=>`<button class="opt" data-po="${i}">${esc(o)}</button>`).join('')}</div>`;
+ document.getElementById('menu').classList.add('show');perPista();
+ document.getElementById('perSalir').onclick=()=>{per.fin='abandono';academia()};
+ document.querySelectorAll('[data-po]').forEach(b=>b.onclick=()=>perResponde(h.ops[+b.dataset.po]))}
+function perResponde(o){const F=per.frases[per.f],h=F.huecos[per.h];h.r=o;
+ if(o===h.ok)per.P+=PER.paso;else{per.S=Math.min(100,per.S+PER.castigo);toast('No. Era: '+h.ok)}
+ if(per.S>=100)return perFin('escapa');
+ per.h++;if(per.h>=F.huecos.length){per.h=0;per.f++}
+ if(per.f>=per.frases.length)return perFin(per.P>=per.S?'detenido':'escapa');
+ perRender()}
+function perFin(res){if(per.fin)return;per.fin=res;
+ const fallos=[];per.frases.forEach(F=>F.huecos.forEach(h=>{if(h.r!=null&&h.r!==h.ok)fallos.push({F,h})}));
+ const sin=per.frases.reduce((a,F)=>a+F.huecos.filter(h=>h.r==null).length,0);
+ document.getElementById('menuBody').innerHTML=`<h2>${res==='detenido'?'Detenido':'Se ha escapado'}</h2>
+ <p>${res==='detenido'?'Lo alcanzas al final de la calle.':sin?`Se te escapa con ${sin} ${sin===1?'tramo':'tramos'} sin montar.`:'Te ha sacado demasiada ventaja.'}</p>
+ ${fallos.length?`<div class="sec">Lo que has fallado</div>`+fallos.map(({F,h})=>`<div class="rc"><p class="hint">Art. ${esc(F.v.regla)} · ${esc(h.id==='calif'?'calificación':h.id)}</p><p>Pusiste <s>${esc(h.r)}</s>; era <b>${esc(h.ok)}</b>.</p>${h.nota?`<p class="hint">${esc(h.nota)}</p>`:''}${h.cita&&DLC.citas[h.cita]?cite(h.cita):''}</div>`).join(''):'<p>No has fallado ningún tramo.</p>'}
+ <p class="hint">La persecución no toca estrellas ni la cola de rescate.</p>
+ <div class="row"><button class="btn" id="perOtra">Otra persecución</button><button class="btn ghost" id="perVolver">Volver a la academia</button></div>`;
+ document.getElementById('perOtra').onclick=persecucion;document.getElementById('perVolver').onclick=academia}
 /* Volver de una patrulla: al barrio del escenario; de un rescate, a la comisaría. */
 const volver=()=>st&&st.mis.tipo==='distrito'?barrio(st.mis.lug.barrio):st&&st.mis.tipo==='repaso'?academia():comisaria();
 function comisaria(){if(!load(KAV,false))return aviso(comisaria);const cola=load(KC,[]);document.getElementById('city').classList.remove('show');

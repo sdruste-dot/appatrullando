@@ -5788,5 +5788,73 @@
   "Leve · art. 37": "el Delegado del Gobierno",
   "Grave · art. 36": "el Delegado del Gobierno",
   "Muy grave · art. 35": "el Secretario de Estado de Seguridad (grado mínimo o medio; en grado máximo, el Ministro del Interior)"
+ },
+ "tipificacion": {
+  "adm": "Los hechos constituyen una infracción {calif} de la LOPSC, castigada con multa de {multa}. La sanción corresponde a {autoridad}. Actuación: {accion}.",
+  "pen": "Los hechos pueden ser constitutivos de delito, así que se instruye {diligencia}. Mientras dure el proceso penal, la infracción del art. {art} {suspenso}.",
+  "huecos": {
+   "calif": {
+    "por": "grav",
+    "valores": {
+     "Leve · art. 37": "leve del art. 37",
+     "Grave · art. 36": "grave del art. 36",
+     "Muy grave · art. 35": "muy grave del art. 35"
+    },
+    "cita": null
+   },
+   "multa": {
+    "por": "grav",
+    "valores": {
+     "Leve · art. 37": "100 a 600 euros",
+     "Grave · art. 36": "601 a 30.000 euros",
+     "Muy grave · art. 35": "30.001 a 600.000 euros"
+    },
+    "extra": [
+     "60 a 300 euros",
+     "601 a 6.000 euros"
+    ],
+    "cita": "39.1#1"
+   },
+   "autoridad": {
+    "por": "grav",
+    "valores": {
+     "Leve · art. 37": "el Delegado del Gobierno",
+     "Grave · art. 36": "el Delegado del Gobierno",
+     "Muy grave · art. 35": "el Secretario de Estado de Seguridad"
+    },
+    "extra": [
+     "el Subdelegado del Gobierno",
+     "el Ministro del Interior"
+    ],
+    "cita": "32.1",
+    "nota": {
+     "Muy grave · art. 35": "Sin agravantes, la multa va en grado mínimo (art. 33.2): sanciona el Secretario de Estado. En grado máximo, el Ministro."
+    }
+   },
+   "accion": {
+    "por": "acc",
+    "cita": null
+   },
+   "diligencia": {
+    "fijo": true,
+    "valor": "un atestado",
+    "extra": [
+     "una denuncia administrativa",
+     "un requerimiento previo",
+     "un acta de intervención"
+    ],
+    "cita": null
+   },
+   "suspenso": {
+    "fijo": true,
+    "valor": "queda en suspenso",
+    "extra": [
+     "se tramita a la vez",
+     "queda extinguida",
+     "la sanciona el juez penal"
+    ],
+    "cita": "45.2#1"
+   }
+  }
  }
 }
