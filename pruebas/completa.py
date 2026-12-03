@@ -185,6 +185,39 @@ async def prueba_patrulla(b):
     await ctx.close()
 
 
+async def prueba_academia(b):
+    print('\n5. Academia: repaso')
+    ctx, pg = await nueva(b, 1300, 850)
+    await entrar(pg)
+    await pg.evaluate("localStorage.setItem('inv5.cola','[]');localStorage.setItem('inv5.distrito.hospital',JSON.stringify({res:['35.4-A','36.3-B','S-36.3','37.13-A'],quem:['37.6-B'],sup:false}))")
+    await pg.goto(U)
+    await pg.wait_for_timeout(800)
+    await pasar_titulo(pg)
+    await pg.evaluate("T.academia()")
+    await pg.wait_for_timeout(200)
+    R.ok(await pg.is_visible('#goRep') and not await pg.is_disabled('#goRep'), 'la academia ofrece repasar lo cerrado')
+    await pg.click('#goRep')
+    await pg.wait_for_timeout(400)
+    tipo, ids, lug = await pg.evaluate("[T.st.mis.tipo,T.st.mis.items.map(p=>p.v.id),Object.keys(T.LUGARES).find(k=>T.LUGARES[k]===T.st.mis.lug)]")
+    cerr = {'35.4-A', '36.3-B', 'S-36.3', '37.13-A', '37.6-B'}
+    R.ok(tipo == 'repaso' and ids and set(ids) <= cerr and lug not in ('comisaria', 'hospital'), f'el repaso solo trae casos cerrados, en otra lámina (ni la suya ni la comisaría) ({lug}: {ids})')
+    # un fallo a propósito: sello «sin infracción» en un hallazgo
+    h = await pg.evaluate("T.st.mis.items.find(p=>p.v.tipo==='hallazgo').v.id")
+    await pg.evaluate(f"T.st.exp['{h}']={{tipo:'sin',m:0}}")
+    estrellas = await pg.evaluate("T.estrellasLugar('hospital')")
+    await pg.click('#close')
+    await pg.click('#cfmYes')
+    await pg.wait_for_timeout(300)
+    cola = await pg.evaluate("JSON.parse(localStorage.getItem('inv5.cola')).map(c=>c.vid)")
+    R.ok(h in cola, f'el fallo del repaso va a la cola ({cola})')
+    R.ok(await pg.evaluate("T.estrellasLugar('hospital')") == estrellas and 'Repaso' in await pg.inner_text('#resBody'), 'el repaso no cambia las estrellas')
+    await pg.click('#toMenu')
+    await pg.wait_for_timeout(200)
+    R.ok(await pg.is_visible('#goRep'), '«Volver» del repaso lleva a la academia')
+    R.ok(not pg.errores, f'sin errores JS {pg.errores[:2]}')
+    await ctx.close()
+
+
 async def prueba_resolucion(b, w, h):
     etiqueta = 'escritorio' if w > 700 else 'móvil'
     print(f'\n4. Resolución completa ({etiqueta})')
@@ -273,6 +306,7 @@ async def main():
         await prueba_app(b)
         await prueba_sync(b)
         await prueba_patrulla(b)
+        await prueba_academia(b)
         await prueba_resolucion(b, 1300, 850)
         await prueba_resolucion(b, 390, 844)
         await b.close()

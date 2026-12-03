@@ -901,11 +901,23 @@ function buildMission(tipo,did){
      para que lo que queda no cambie de sitio entre patrullas. */
   const p=progs[did],cerr=new Set([...p.res,...p.quem]);
   return {tipo,did,lug,nombre:lug.nombre,seed:D.seed,items:place(D.ids.map(i=>byId[i]).filter(Boolean),D.seed,lug).filter(pl=>!cerr.has(pl.v.id))}}
+ /* v0.17 (decisión 21): repaso. Casos ya cerrados (bien o mal) en una lámina nueva: otro lugar y otra colocación,
+    para no responder de memoria. No da estrellas ni saca nada de la cola; los fallos sí van a la cola. */
+ if(tipo==='repaso'){const seed=Date.now()%100000,r=rng(seed),cerr=cerrados(),pool=all.filter(v=>cerr.has(v.id));
+  const cabeR=(v,lid)=>(!v.lugares||v.lugares.includes(lid))&&[v.hueco,...(FALLBACK[v.hueco]||[])].some(t=>LUGARES[lid].huecos[t]&&LUGARES[lid].huecos[t].length);
+  const lids=shuffle(Object.keys(LUGARES).filter(l=>!LUGARES[l].comisaria),r);
+  const cuenta=lid=>place(pool.filter(v=>cabeR(v,lid)),seed,LUGARES[lid]).length;
+  /* Lámina nueva: se evitan los lugares de donde vienen los casos, salvo que ningún otro aloje al menos tres. */
+  const casa=new Set(DISTRITOS.filter(d=>d.ids.some(i=>cerr.has(i))).map(d=>d.lugar));
+  const otros=lids.filter(l=>!casa.has(l)),mejor=L=>L.reduce((b,l)=>cuenta(l)>cuenta(b)?l:b,L[0]);
+  let lid=otros.length?mejor(otros):null;if(!lid||cuenta(lid)<Math.min(3,pool.length))lid=mejor(lids);const lug=LUGARES[lid];
+  const elegidos=shuffle(pool.filter(v=>cabeR(v,lid)),r).slice(0,REPASO_MAX);
+  return {tipo,lug,nombre:'Repaso · '+lug.nombre,seed,items:place(elegidos,seed,lug)}}
  const cola=load(KC,[]);const seed=Date.now()%100000,r=rng(seed);const used=new Set(),items=[];
  const grupos={};cola.forEach(c=>{(grupos[c.regla+'|'+c.tipo]=grupos[c.regla+'|'+c.tipo]||[]).push(c.vid)});
  /* v0.6: algunas viñetas están atadas a un lugar (campo «lugares»). Se elige el lugar que puede alojar más rescates. */
  const cabe=(v,lid)=>(!v.lugares||v.lugares.includes(lid))&&[v.hueco,...(FALLBACK[v.hueco]||[])].some(t=>LUGARES[lid].huecos[t]&&LUGARES[lid].huecos[t].length);
- const lids=shuffle(Object.keys(LUGARES),r);const cubre=lid=>Object.keys(grupos).filter(key=>{const [rg,tp]=key.split('|');return all.some(v=>v.regla===rg&&v.tipo===tp&&cabe(v,lid))}).length;
+ const lids=shuffle(Object.keys(LUGARES).filter(l=>!LUGARES[l].comisaria),r);const cubre=lid=>Object.keys(grupos).filter(key=>{const [rg,tp]=key.split('|');return all.some(v=>v.regla===rg&&v.tipo===tp&&cabe(v,lid))}).length;
  const lid=lids.reduce((b,l)=>cubre(l)>cubre(b)?l:b,lids[0]);const lug=LUGARES[lid];
  for(const key in grupos){const [rg,tp]=key.split('|');const fall=grupos[key];
   const ok=all.filter(v=>v.regla===rg&&v.tipo===tp&&cabe(v,lid));
@@ -916,6 +928,8 @@ function buildMission(tipo,did){
  shuffle(hall.filter(v=>!used.has(v.id)&&!cola.some(c=>c.regla===v.regla)),r).slice(0,2).forEach(v=>items.push(v));
  return {tipo:'rescate',lug,nombre:'Rescate · '+lug.nombre,seed,items:place(shuffle(items,r),seed,lug)}}
 
+const REPASO_MAX=10;
+const cerrados=()=>{const c=new Set();DISTRITOS.forEach(d=>{const p=progs[d.id];[...p.res,...p.quem].forEach(i=>c.add(i))});return c};
 /* ---------- estado ---------- */
 const KC='inv5.cola',KP=did=>'inv5.distrito.'+did;
 let st=null,progs={};DISTRITOS.forEach(d=>progs[d.id]=load(KP(d.id),{res:[],quem:[],sup:false}));
@@ -1089,7 +1103,7 @@ const COMISARIA={id:'comisaria',nombre:'Comisaría',z:[10.4,12,9,12],desc:'Tu ba
    suyo en la cola). Por barrio: una más al vencer al jefe (todavía no existe). */
 const distOf=lid=>DISTRITOS.find(d=>d.lugar===lid);
 function estrellasLugar(lid){const D=distOf(lid);if(!D)return 0;const p=progs[D.id],cola=load(KC,[]);
- return (p.sup?1:0)+(pendientes(D.id)===0&&!cola.some(c=>D.ids.includes(c.vid))?1:0)}
+ return (p.sup?1:0)+(pendientes(D.id)===0&&!cola.some(c=>c.o!=='rep'&&D.ids.includes(c.vid))?1:0)/* v0.17: un fallo del repaso va a la cola pero no quita estrellas */}
 const lugaresDe=bid=>Object.keys(LUGARES).filter(k=>LUGARES[k].barrio===bid).sort((a,b)=>!distOf(a)-!distOf(b));/* primero los que tienen casos */
 function estrellasBarrio(bid){const L=lugaresDe(bid);return {n:L.reduce((a,l)=>a+estrellasLugar(l),0),max:L.length*2+1}}
 const casosBarrio=bid=>lugaresDe(bid).reduce((a,l)=>{const D=distOf(l);return a+(D?D.ids.length:0)},0);
@@ -1130,8 +1144,8 @@ function elegirB(id){selB=id;document.querySelectorAll('#city .up').forEach(el=>
  if(!id){const tot=BARRIOS.reduce((a,b)=>{const e=estrellasBarrio(b.id);return [a[0]+e.n,a[1]+e.max]},[0,0]);
   card.innerHTML=`<h3>La ciudad</h3><p>Toca un barrio para ver su ficha. Todo se puede patrullar desde el principio: las estrellas marcan lo que ya has hecho, no lo bien que lo has hecho.</p><p><strong>${tot[0]}</strong> de ${tot[1]} estrellas en la ciudad.</p><p class="hint">Los barrios ganan color con cada estrella.</p>`;return}
  if(id==='comisaria'){const cola=load(KC,[]);
-  card.innerHTML=`<h3>Comisaría</h3><p>${esc(COMISARIA.desc)}</p><p>${cola.length?`Tu compañero está retenido por <strong>${cola.length} ${cola.length===1?'fallo':'fallos'}</strong>.`:'Cola de rescate vacía.'}</p><button class="btn" id="cGo">Entrar en la comisaría</button>`;
-  document.getElementById('cGo').onclick=comisaria;return}
+  card.innerHTML=`<h3>Comisaría</h3><p>${esc(COMISARIA.desc)}</p><p>${cola.length?`Tu compañero está retenido por <strong>${cola.length} ${cola.length===1?'fallo':'fallos'}</strong>.`:'Cola de rescate vacía.'}</p><div class="row"><button class="btn" id="cGo">Entrar en la comisaría</button><button class="btn ghost" id="cAca">Academia</button></div>`;
+  document.getElementById('cGo').onclick=comisaria;document.getElementById('cAca').onclick=academia;return}
  const b=BARRIOS.find(x=>x.id===id),e=estrellasBarrio(id),n=casosBarrio(id),L=lugaresDe(id),act=L.filter(distOf).length;
  card.innerHTML=`<h3>${esc(b.nombre)}</h3><p>${esc(b.desc)}</p><p>${estrellasTxt(e.n,e.max)}</p><p class="hint">${L.length} escenarios · ${n?`${n} casos en ${act} ${act===1?'escenario':'escenarios'}`:'todavía sin casos: en obras'}</p><button class="btn" id="cGo">Patrullar barrio</button>`;
  document.getElementById('cGo').onclick=()=>barrio(id)}
@@ -1148,13 +1162,23 @@ function barrio(bid){const b=BARRIOS.find(x=>x.id===bid),e=estrellasBarrio(bid);
  document.getElementById('menu').classList.add('show');document.getElementById('menuBody').scrollTop=0;
  document.getElementById('toMap').onclick=mapa;
  document.querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>start('distrito',x.dataset.go))}
+/* ---------- v0.17: Academia (decisión 21) ---------- */
+function academia(){if(!load(KAV,false))return aviso(academia);document.getElementById('city').classList.remove('show');
+ const n=[...cerrados()].filter(id=>DLC.vinetas.some(v=>v.id===id&&vActiva(v))).length;
+ document.getElementById('menuBody').innerHTML=`<div class="bar"><button class="opt" id="toMap">← Mapa</button></div><h2>Academia</h2><p>Aquí no se ganan estrellas: se entrena. Lo que falles va a la cola de rescate, como en la calle.</p>
+ <div class="mis"><h3>Repaso</h3><p>${n?`Casos ya cerrados en tus patrullas (${n}), mezclados en una lámina nueva: otro lugar, otra colocación. Hasta ${REPASO_MAX} por servicio.`:'Todavía no has cerrado ningún caso. Patrulla un escenario y vuelve.'}</p><button class="btn${n?'':' ghost'}" id="goRep"${n?'':' disabled'}>Repasar</button></div>
+ ${self.persecucionHTML?self.persecucionHTML():''}
+ <div class="mis jefe"><h3>Estreno de ley</h3><p>Casos nuevos de una sola ley, para estrenarla antes de mezclarla. Llegará con la segunda ley.</p></div>`;
+ document.getElementById('menu').classList.add('show');document.getElementById('menuBody').scrollTop=0;
+ document.getElementById('toMap').onclick=mapa;if(n)document.getElementById('goRep').onclick=()=>start('repaso');
+ if(self.persecucionInit)self.persecucionInit()}
 /* Volver de una patrulla: al barrio del escenario; de un rescate, a la comisaría. */
-const volver=()=>st&&st.mis.tipo==='distrito'?barrio(st.mis.lug.barrio):comisaria();
+const volver=()=>st&&st.mis.tipo==='distrito'?barrio(st.mis.lug.barrio):st&&st.mis.tipo==='repaso'?academia():comisaria();
 function comisaria(){if(!load(KAV,false))return aviso(comisaria);const cola=load(KC,[]);document.getElementById('city').classList.remove('show');
- document.getElementById('menuBody').innerHTML=`<div class="bar"><button class="opt" id="toMap">← Mapa</button></div><h2>Comisaría</h2><p>${esc(COMISARIA.desc)}</p><div class="mis"><h3>Misión de rescate</h3><p>${cola.length?`Tu compañero está retenido por <strong>${cola.length} ${cola.length===1?'fallo':'fallos'}</strong>: ${cola.map(c=>esc(c.t)).join(' · ')}. Vuelven con otra escena.`:'Cola vacía: no hay nadie a quien rescatar.'}</p><button class="btn${cola.length?'':' ghost'}" id="goR"${cola.length?'':' disabled'}>Salir al rescate</button></div>
+ document.getElementById('menuBody').innerHTML=`<div class="bar"><button class="opt" id="toMap">← Mapa</button></div><h2>Comisaría</h2><p>${esc(COMISARIA.desc)}</p><div class="mis"><h3>Misión de rescate</h3><p>${cola.length?`Tu compañero está retenido por <strong>${cola.length} ${cola.length===1?'fallo':'fallos'}</strong>: ${cola.map(c=>esc(c.t)).join(' · ')}. Vuelven con otra escena.`:'Cola vacía: no hay nadie a quien rescatar.'}</p><button class="btn${cola.length?'':' ghost'}" id="goR"${cola.length?'':' disabled'}>Salir al rescate</button></div><div class="mis"><h3>Academia</h3><p>Repaso de lo ya visto, en láminas nuevas. Sin estrellas.</p><button class="btn ghost" id="goAca">Ir a la academia</button></div>
  <details><summary>Cómo se juega</summary><ul><li>Tres pases: muévete entre ellos con el deslizador. Si seleccionas a alguien y cambias de pase, su rastro aparece en rojo.</li><li>Investiga a quien quieras, sin límite: la ficha te da lo que se oye, se ve o dice la central.</li><li>Sello de infracción → expediente. Sello «sin infracción LOPSC» → para lo que parece y no es.</li><li>Un hecho instantáneo se sella en el pase en que ocurre.</li><li>Puedes cerrar el servicio cuando quieras, con un solo caso: la corrección llega al cerrar. Para superar un distrito hacen falta ${PASA} infracciones bien resueltas, sumando patrullas; los señuelos no cuentan.</li><li>«← Volver» abandona la patrulla sin corregir nada.</li></ul></details>
  <div class="foot"><button class="opt" id="goSync">Sincronizar con otro dispositivo</button><button class="opt" id="goAviso">Aviso</button><button class="opt" id="wipe">Borrar todo el progreso</button><button class="opt" id="goUpd">Buscar actualizaciones</button><span class="ver">${esc(self.APP_NAME||'')} <span class="vnum">${self.APP_VER?'v'+esc(self.APP_VER):''}</span> · © 2026 ${esc(self.APP_AUTHOR||'')} · CC BY-NC 4.0</span></div>`;
- document.getElementById('toMap').onclick=mapa;document.getElementById('goSync').onclick=syncView;document.getElementById('goUpd').onclick=buscarUpd;document.getElementById('goAviso').onclick=()=>aviso(comisaria);
+ document.getElementById('toMap').onclick=mapa;document.getElementById('goAca').onclick=academia;document.getElementById('goSync').onclick=syncView;document.getElementById('goUpd').onclick=buscarUpd;document.getElementById('goAviso').onclick=()=>aviso(comisaria);
  document.getElementById('menu').classList.add('show');document.getElementById('menuBody').scrollTop=0;
  if(cola.length)document.getElementById('goR').onclick=()=>start('rescate');
  document.getElementById('wipe').onclick=()=>{DISTRITOS.forEach(d=>{progs[d.id]={res:[],quem:[],sup:false};save(KP(d.id),progs[d.id])});save(KC,[]);comisaria();toast('Progreso y cola borrados')}}
@@ -1200,18 +1224,19 @@ function closeService(){
   return `<div class="rc"><h4>${esc(tt.length>80?tt.slice(0,78)+'…':tt)} ${chip}</h4><p class="hint">Art. ${v.regla} · sellado a las ${H(e.m)}</p>${body}<p class="why">${esc(v.why)}</p>${(v._c||[]).map(cite).join('')}</div>`};
  let cola=load(KC,[]);const limpiados=[];const p=prog();
  if(p){ok.forEach(k=>{if(!p.res.includes(k))p.res.push(k)});ko.forEach(k=>{if(!p.quem.includes(k))p.quem.push(k)});if(hallRes(st.mis.did)>=PASA)p.sup=true;save(KP(st.mis.did),p)}
- else ok.forEach(k=>{const v=plOf(k).v;const antes=cola.length;cola=cola.filter(c=>!(c.regla===v.regla&&c.tipo===v.tipo));if(cola.length<antes)limpiados.push('art. '+v.regla+(v.tipo==='senuelo'?' (señuelo)':''))});
- ko.forEach(k=>{const v=plOf(k).v;if(!cola.some(c=>c.vid===v.id))cola.push({regla:v.regla,tipo:v.tipo,vid:v.id,t:'Art. '+v.regla+(v.tipo==='senuelo'?' (señuelo)':'')})});
+ else if(st.mis.tipo==='rescate')ok.forEach(k=>{const v=plOf(k).v;const antes=cola.length;cola=cola.filter(c=>!(c.regla===v.regla&&c.tipo===v.tipo));if(cola.length<antes)limpiados.push('art. '+v.regla+(v.tipo==='senuelo'?' (señuelo)':''))});
+ ko.forEach(k=>{const v=plOf(k).v;if(!cola.some(c=>c.vid===v.id))cola.push({regla:v.regla,tipo:v.tipo,vid:v.id,t:'Art. '+v.regla+(v.tipo==='senuelo'?' (señuelo)':''),...(st.mis.tipo==='repaso'?{o:'rep'}:{})})});
  save(KC,cola);
  let s=`<h2>Servicio cerrado · ${esc(st.mis.nombre)}</h2>`;
  if(p){const pend=pendientes(st.mis.did);s+=p.sup?`<p><strong>Distrito superado.</strong> ${pend?`Quedan <strong>${pend} pendientes</strong>.`:'No queda nada por descubrir.'}</p>`:`<p>Distrito <strong>no superado</strong>: llevas ${hallRes(st.mis.did)} de las ${PASA} infracciones bien resueltas que hacen falta. Quedan <strong>${pend} pendientes</strong>.</p>`}
+ else if(st.mis.tipo==='repaso')s+=`<p><strong>Repaso.</strong> No da estrellas ni saca nada de la cola; ${ko.length?'lo fallado ha ido a la cola de rescate.':'no has fallado nada.'}</p>`;
  else s+=limpiados.length?`<p><strong>Rescate:</strong> sale de la cola ${limpiados.join(', ')}.</p>`:`<p>Rescate sin éxito: la cola sigue igual o crece.</p>`;
  if(ok.length)s+=`<div class="sec">Aciertos de este servicio</div>`+ok.map(card).join('');
  if(ko.length)s+=`<div class="sec">Errores de este servicio</div>`+ko.map(card).join('');
  if(imp.length)s+=`<div class="sec">Denuncias improcedentes</div><div class="rc"><p class="why">${imp.length} ${imp.length===1?'sello':'sellos'} de infracción sobre transeúntes sin nada que denunciar.</p></div>`;
  if(!ok.length&&!ko.length&&!imp.length)s+=`<p>No tomaste ninguna decisión en este servicio.</p>`;
  s+=`<div class="sec">Cola de fallos</div><p>${cola.length?cola.map(c=>esc(c.t)).join(' · '):'Vacía.'}</p><p class="hint">Cada fallo sale de la cola cuando lo resuelves bien en un rescate, con otra escena.</p>`;
- s+=`<div class="row"><button class="btn" id="toMenu">${st.mis.tipo==='distrito'?'Volver al barrio':'Volver a la comisaría'}</button><button class="btn ghost" id="look">Mirar la lámina</button></div>`;
+ s+=`<div class="row"><button class="btn" id="toMenu">${st.mis.tipo==='distrito'?'Volver al barrio':st.mis.tipo==='repaso'?'Volver a la academia':'Volver a la comisaría'}</button><button class="btn ghost" id="look">Mirar la lámina</button></div>`;
  document.getElementById('resBody').innerHTML=s;document.getElementById('res').classList.add('show');
  document.getElementById('toMenu').onclick=()=>{document.getElementById('res').classList.remove('show');volver()};
  document.getElementById('look').onclick=()=>document.getElementById('res').classList.remove('show');
@@ -1244,7 +1269,7 @@ function importCode(code){
  if(!d||!Array.isArray(d.c)||typeof d.p!=='object')throw new Error('El código está incompleto o dañado.');
  const ok=x=>typeof x==='string'&&x.length<40;let nc=0,nr=0;
  const cola=load(KC,[]),key=c=>c.regla+'|'+c.tipo+'|'+c.vid,have=new Set(cola.map(key));
- d.c.forEach(c=>{if(c&&ok(c.regla)&&ok(c.tipo)&&ok(c.vid)&&!have.has(key(c))){cola.push({regla:c.regla,tipo:c.tipo,vid:c.vid,t:String(c.t||'').slice(0,80)});have.add(key(c));nc++}});
+ d.c.forEach(c=>{if(c&&ok(c.regla)&&ok(c.tipo)&&ok(c.vid)&&!have.has(key(c))){cola.push({regla:c.regla,tipo:c.tipo,vid:c.vid,t:String(c.t||'').slice(0,80),...(c.o==='rep'?{o:'rep'}:{})});have.add(key(c));nc++}});
  save(KC,cola);
  DISTRITOS.forEach(D=>{const o=d.p[D.id];if(!o)return;const p=progs[D.id];
   (Array.isArray(o.res)?o.res:[]).forEach(k=>{if(ok(k)&&!p.res.includes(k)){p.res.push(k);nr++}});
