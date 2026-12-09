@@ -1,6 +1,15 @@
 {
  "formato": 2,
  "paquetes": [
-  "lopsc.json"
+  "lopsc.json",
+  "civica.json",
+  "bebidas.json",
+  "ruidos.json",
+  "limpieza.json",
+  "zonasverdes.json",
+  "terrazas.json",
+  "venta.json",
+  "espectaculos.json",
+  "urbanismo.json"
  ]
 }

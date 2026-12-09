@@ -146,8 +146,23 @@ async def prueba_patrulla(b):
     R.ok('El Ensanche' in ficha and await pg.locator('#cmap .mb.up[data-b=ensanche]').count() == 1, 'tocar un barrio lo eleva y abre su ficha')
     await pg.click('#cGo')
     await pg.wait_for_timeout(200)
-    R.ok(not await pg.is_visible('#cmap') and await pg.locator('#menuBody [data-go=hospital]').count() == 1 and await pg.locator('#menuBody .obra').count() == 2,
-         'pantalla del barrio: dos escenarios con casos y dos en obras')
+    R.ok(not await pg.is_visible('#cmap') and await pg.locator('#menuBody [data-go=hospital]').count() == 1 and await pg.locator('#menuBody .obra').count() == 0,
+         'pantalla del barrio: con todos los DLC, los cuatro escenarios tienen casos')
+    # v0.20: el selector de DLC de la Comisaría filtra los casos
+    await pg.evaluate("T.comisaria()")
+    await pg.wait_for_timeout(200)
+    n_dlc = await pg.locator('.dlc input').count()
+    R.ok(n_dlc == 10 and await pg.locator('.dlc input:checked').count() == 10, f'la Comisaría lista los {n_dlc} DLC, todos activos')
+    for l in ['civica', 'bebidas', 'ruidos', 'limpieza', 'zonasverdes', 'terrazas', 'venta', 'espectaculos', 'urbanismo']:
+        await pg.click(f'.dlc input[data-ley={l}]')
+    await pg.click('.dlc input[data-ley=lopsc]')
+    R.ok(await pg.locator('.dlc input:checked').count() == 1, 'no se puede dejar ningún DLC activo')
+    R.ok(await pg.evaluate("JSON.parse(localStorage.getItem('inv.leyes'))") == ['lopsc'], 'solo LOPSC activa, guardado')
+    await pg.evaluate("T.barrio('ensanche')")
+    await pg.wait_for_timeout(200)
+    R.ok(await pg.locator('#menuBody [data-go=hospital]').count() == 1 and await pg.locator('#menuBody .obra').count() == 2,
+         'solo con LOPSC: dos escenarios con casos y dos en obras')
+    await pg.evaluate("localStorage.removeItem('inv.leyes')")
     await pg.click('#toMap')
     await pg.wait_for_timeout(200)
     R.ok(await pg.is_visible('#cmap'), '«← Mapa» vuelve al mapa')
@@ -300,6 +315,8 @@ async def prueba_resolucion(b, w, h):
         await pasar_titulo(pg)
         await distrito(pg, did)
         items = await pg.evaluate("T.st.mis.items.map(p=>({id:p.v.id,tipo:p.v.tipo,s:p.s,am:T.actM(p),sol:p.v.sol}))")
+        n_act = await pg.evaluate(f"T.DISTRITOS.find(d=>d.id==='{did}').ids.filter(i=>T.VIN.some(v=>v.id===i)).length")
+        R.ok(len(items) == n_act, f'{did}: caben en la lámina los {n_act} casos con todos los DLC activos ({len(items)} colocados)')
         problemas = []
         entera = False
         for it in items:
@@ -329,17 +346,24 @@ async def prueba_resolucion(b, w, h):
             else:
                 s = it['sol']
                 await pg.click('#seal')
+                # v0.20: con varias leyes activas, el primer paso es la norma; luego, los pasos del expediente de su DLC
+                ley = await pg.evaluate(f"T.plOf('{it['id']}').v.ley")
+                if await pg.is_visible('button[data-f="ley"]'):
+                    await pg.click(f'button[data-f="ley"][data-v="{ley}"]')
                 await pg.click(f'button[data-f="via"][data-v="{s["via"]}"]')
-                if s['via'] == 'pen':
-                    # v0.16: pregunta del art. 45 tras la vía penal (paso de banco «q45»)
-                    i45 = await pg.evaluate(f"(()=>{{const e=T.st.exp['{it['id']}'];const B=e.bk&&e.bk.q45;return B?B.ops.indexOf(B.ok):-1}})()")
-                    if i45 >= 0:
-                        await pg.click(f'button[data-f="q45"][data-i="{i45}"]')
+                rama = await pg.evaluate(f"T.DLCS['{ley}'].expediente.ramas['{s['via']}']")
+                for paso in rama:
+                    if paso.get('banco'):
+                        i = await pg.evaluate(f"(()=>{{const e=T.st.exp['{it['id']}'];const B=e.bk&&e.bk['{paso['id']}'];return B?B.ops.indexOf(B.ok):-1}})()")
+                        if i >= 0:
+                            await pg.click(f'button[data-f="{paso['id']}"][data-i="{i}"]')
+                        elif paso['id'] == 'q45':
+                            problemas.append(f"{it['id']}: vía penal sin pregunta del art. 45")
                     else:
-                        problemas.append(f"{it['id']}: vía penal sin pregunta del art. 45")
-                if s['via'] == 'adm':
-                    await pg.click(f'button[data-f="grav"][data-v="{s["grav"]}"]')
-                    await pg.click(f'button[data-f="acc"][data-v="{s["acc"][0]}"]')
+                        val = s[paso['id']]
+                        val = val[0] if isinstance(val, list) else val
+                        await pg.evaluate("([f,v])=>[...document.querySelectorAll('#panel button[data-f=\"'+f+'\"]')].find(b=>b.dataset.v===v).click()", [paso['id'], val])
+                        await pg.wait_for_timeout(30)
                 if 'completo' not in await pg.inner_text('#panel .exp .hint'):
                     problemas.append(f"{it['id']}: el expediente no se completa")
         await pg.click('#close')
@@ -360,7 +384,7 @@ async def prueba_resolucion(b, w, h):
             await pg.wait_for_timeout(200)
             await distrito(pg, did)
             R.ok(await pg.evaluate('T.st.mis.items.length') == 0, 'en la patrulla siguiente, los casos cerrados ya no salen')
-        if any(i['sol'].get('via') == 'pen' for i in items):
+        if any(i['sol'].get('via') == 'pen' and i['id'][0].isdigit() for i in items):  # penal LOPSC
             R.ok('Art. 45' in res, f'{did}: la resolución penal cita el apartado del art. 45 preguntado')
     R.ok(not pg.errores, f'sin errores JS {pg.errores[:2]}')
     await ctx.close()

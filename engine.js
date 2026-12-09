@@ -5,7 +5,7 @@
 const PASA=6;
 /* v0.19 (paso 0, decisión 23): varios DLC, uno por ley (dlc/index.json). Cada DLC trae su expediente (DLC.expediente):
    la vía y, por vía, los pasos con sus opciones. El motor ya no tiene ninguna opción legal escrita. */
-let DLCS={},VIN=[],LEYES=[];
+let DLCS={},VIN=[],LEYES=[],VBY={};
 const dlcDe=v=>DLCS[v.ley];
 const multiLey=()=>leyesActivas().size>1;
 const sinTxt=v=>multiLey()?'Sin infracción':(v&&dlcDe(v)?dlcDe(v).expediente.sin:(LEYES[0]?DLCS[LEYES[0]].expediente.sin:'Sin infracción'));
@@ -141,8 +141,8 @@ const KIT={
   if(o.notas){const t=P(x+0.3,y,26);s+=`<text x="${f1(t[0])}" y="${f1(t[1])}" font-size="13" font-weight="800">♪</text><text x="${f1(t[0]+11)}" y="${f1(t[1]-9)}" font-size="11" font-weight="800">♫</text>`}return s},
  mesavolcada:(x,y)=>poly([P(x,y,0),P(x+0.6,y,0),P(x+0.6,y,9),P(x,y,9)],'#fff')+line(P(x+0.3,y,4.5),P(x+0.3,y+0.75,4.5)),
  silla:(x,y)=>line(P(x,y),P(x+0.5,y+0.1))+line(P(x+0.5,y+0.1),P(x+0.5,y+0.1,5))+line(P(x,y),P(x,y+0.4)),
- camion:(x,y)=>{let s=box(x,y,2.8,1.15,32,3,['#fff','#e4dfd3','#fff'])+box(x+2.8,y+0.1,0.9,1.0,20,3,['#fff','#d9d3c6','#fff']);const t=P(x+0.4,y+1.15,16);
-  s+=`<text x="${f1(t[0])}" y="${f1(t[1])}" font-size="7" font-weight="800" transform="rotate(26.6 ${f1(t[0])} ${f1(t[1])})">MUDANZAS</text>`;return s+wheels([[x+0.5,y+1.15],[x+3.2,y+1.1]])},
+ camion:(x,y,o={})=>{let s=box(x,y,2.8,1.15,32,3,['#fff','#e4dfd3','#fff'])+box(x+2.8,y+0.1,0.9,1.0,20,3,['#fff','#d9d3c6','#fff']);const t=P(x+0.4,y+1.15,16);
+  s+=`<text x="${f1(t[0])}" y="${f1(t[1])}" font-size="7" font-weight="800" transform="rotate(26.6 ${f1(t[0])} ${f1(t[1])})">${esc(o.t??'MUDANZAS')}</text>`;return s+wheels([[x+0.5,y+1.15],[x+3.2,y+1.1]])},
  sofa:(x,y)=>box(x,y,1.2,0.5,7,0,['#e4dfd3','#d9d3c6','#ece7dc'])+box(x,y,1.2,0.14,14,0,['#e4dfd3','#d9d3c6','#ece7dc']),
  nevera:(x,y)=>box(x,y,0.5,0.5,30,0,['#fff','#e4dfd3','#fff'])+line(P(x+0.1,y+0.5,18),P(x+0.1,y+0.5,26),'stroke-width:1.6'),
  pintada:(x,y,o)=>{const c=P(x+0.6,y,o.z||24);return `<path class="ln" style="stroke:#c8102e;stroke-width:2.6" d="M${f1(c[0]-20)},${f1(c[1]+4)} q5,-16 10,-2 q4,10 8,-6 q3,-8 6,4 q4,10 8,-10 l6,8"/>`},
@@ -155,6 +155,17 @@ const KIT={
  buzon:(x,y)=>box(x,y,0.45,0.4,17,0,['#efe3b0','#d9c77a','#efe3b0'])+line(P(x+0.1,y+0.4,13),P(x+0.35,y+0.4,13),'stroke-width:2'),
  panel:(x,y)=>line(P(x,y),P(x,y,20),'stroke-width:2')+poly([P(x-0.5,y,20),P(x+0.5,y,20),P(x+0.5,y,40),P(x-0.5,y,40)],'#fff')+sign(x-0.35,y,27,'INFO',7),
  bici:(x,y,o)=>{const c=P(x,y);const f=o.flip?-1:1;return `<g transform="translate(${f1(c[0])},${f1(c[1])}) scale(${f},1)"><circle cx="-9" cy="-5" r="6" fill="none"/><circle cx="9" cy="-5" r="6" fill="none"/><path class="ln" d="M-9,-5 L-2,-14 L7,-14 L9,-5 M-2,-14 L0,-5"/></g>`+person(c[0],c[1]-4,{arm:'aim',flip:o.flip,cap:1})},
+ /* --- kit v0.20 (DLC de ordenanzas) --- */
+ arbol:(x,y)=>{const c=P(x,y);return line(c,P(x,y,26),'stroke-width:3.5')+`<circle cx="${f1(c[0])}" cy="${f1(c[1]-36)}" r="13" fill="#cfe3c0"/><circle cx="${f1(c[0]-8)}" cy="${f1(c[1]-30)}" r="8" fill="#b9d6a6"/><circle cx="${f1(c[0]+8)}" cy="${f1(c[1]-31)}" r="8" fill="#b9d6a6"/>`},
+ barbacoa:(x,y)=>{const c=P(x,y);return `<path class="ln" d="M${f1(c[0]-7)},${f1(c[1])} l4,-10 M${f1(c[0]+7)},${f1(c[1])} l-4,-10"/><path d="M${f1(c[0]-10)},${f1(c[1]-11)} h20 l-3,-5 h-14 z" fill="#161616"/><path class="ln" style="stroke:#c8102e;stroke-width:1.6" d="M${f1(c[0]-5)},${f1(c[1]-17)} q2,-4 0,-7 M${f1(c[0]+3)},${f1(c[1]-17)} q2,-4 0,-7"/><path class="ln" style="stroke:#7d776b" d="M${f1(c[0])},${f1(c[1]-26)} q-4,-6 1,-10 q5,-4 0,-10"/>`},
+ fuente:(x,y)=>{const c=P(x,y);return box(x,y,0.35,0.35,22,0,['#d9d3c6','#c9c2b3','#e4dfd3'])+`<path class="ln" style="stroke:#5a8fc0;stroke-width:1.6" d="M${f1(c[0]+2)},${f1(c[1]-22)} q8,-4 10,8"/>`},
+ tienda:(x,y)=>{const a=P(x,y),b=P(x+1.4,y),d=P(x,y+1),e=P(x+1.4,y+1),t1=P(x+0.7,y,20),t2=P(x+0.7,y+1,20);
+  return poly([a,t1,t2,d],'#e4dfd3')+poly([d,t2,e],'#f0ece2')+poly([t1,b,e,t2],'#efe3b0')},
+ monopatin:(x,y,o)=>{const c=P(x,y);return `<path d="M${f1(c[0]-11)},${f1(c[1]-4)} h22 q3,0 3,-3" fill="none" class="ln" style="stroke-width:3"/><circle cx="${f1(c[0]-7)}" cy="${f1(c[1]-1)}" r="2.2" fill="#161616"/><circle cx="${f1(c[0]+7)}" cy="${f1(c[1]-1)}" r="2.2" fill="#161616"/>`+person(c[0],c[1]-6,{flip:o.flip,arm:'up'})},
+ moto:(x,y,o)=>{const c=P(x,y),f=o.flip?-1:1;return `<g transform="translate(${f1(c[0])},${f1(c[1])}) scale(${f},1)"><circle cx="-11" cy="-6" r="6" fill="#161616"/><circle cx="11" cy="-6" r="6" fill="#161616"/><path d="M-12,-10 L-4,-16 L8,-16 L12,-8 L-8,-8 z" fill="#c8102e"/><path class="ln" d="M8,-16 l3,-7 h4"/><path class="ln" style="stroke:#7d776b" d="M-17,-8 q-5,-2 -8,-7 M-17,-5 q-7,0 -11,-3"/></g>`},
+ globos:(x,y)=>{const c=P(x,y);return ['#c8102e','#efe3b0','#5a8fc0','#1fa84a','#fff'].map((col,i)=>{const gx=c[0]-12+i*6,gy=c[1]-62+(i%2)*8;return line([c[0],c[1]-30],[gx,gy+8],'stroke-width:0.8')+`<ellipse cx="${f1(gx)}" cy="${f1(gy)}" rx="5" ry="6.5" fill="${col}"/>`}).join('')},
+ tele:(x,y)=>{const c=P(x,y,28);return line(P(x,y),P(x,y,28),'stroke-width:2')+`<rect x="${f1(c[0]-14)}" y="${f1(c[1]-18)}" width="28" height="18" fill="#161616"/><rect x="${f1(c[0]-12)}" y="${f1(c[1]-16)}" width="24" height="14" fill="#5a8fc0"/><circle cx="${f1(c[0])}" cy="${f1(c[1]-9)}" r="3" fill="#fff"/>`},
+ estufa:(x,y)=>{const c=P(x,y);return line(c,P(x,y,34),'stroke-width:2.5')+`<path d="M${f1(c[0]-10)},${f1(c[1]-34)} h20 l-4,-6 h-12 z" fill="#3b3b3b"/><path class="ln" style="stroke:#c8102e;stroke-width:1.6" d="M${f1(c[0]-6)},${f1(c[1]-30)} q6,5 12,0"/><path d="M${f1(c[0]-6)},${f1(c[1])} h12 l-2,-3 h-8 z" fill="#3b3b3b"/>`},
 };
 const NOANCH=new Set(['pancarta','estallido','humorojo','vallacaida','manta','mesaplegable','macetas','carro','ruido','rotulo','humo','cinta','cartel','valla','latas','cont','camilla','haz','heli','neum','vallaobra','altavoz','mesavolcada','silla','sofa','nevera','pintada','carteles','cubo','latasuelo','bolsita','humillo','vecino','buzon','panel']);
 function anchorPts(el,x,y){const c=P(x,y);if(el==='coche'||el==='ambu')return [c,P(x+2.3,y+1)];if(el==='bomberos')return [c,P(x+3,y+1)];if(el==='bus')return [c,P(x+3.8,y+1.1)];if(el==='camion')return [c,P(x+3.7,y+1.1)];if(NOANCH.has(el))return [];return [c]}
@@ -873,8 +884,8 @@ const LUGARES={
   fig:[[6.4,3.0],[11.8,4.8],[9.0,7.0],[2.4,10.4],[12.2,9.6],[6.8,8.8]],bombin:[[15.4,2.6],[0.6,10.8],[11.6,6.2]],gato:[1.0,-1.6,90]}
 };
 const FALLBACK={plaza:['parque','plazoleta','explanada','patio'],parque:['plaza'],parada:['plaza'],terraza:['plaza'],recorrido:['plaza'],monumento:['plaza'],
- plazoleta:['plaza'],explanada:['plaza'],patio:['plaza'],puesto:['plaza'],descampado:['solar','plaza'],solar:['descampado','plaza'],pista:['plaza'],barra:['plaza'],reservado:['plaza'],cruce:['plaza'],gasolinera:['plaza'],anden:['plaza'],chatarreria:['solar'],calzada_y:['aparcamiento'],aparcamiento:['calzada_y']};
-const DISTRITOS=[
+ plazoleta:['plaza'],explanada:['plaza'],patio:['plaza'],puesto:['plaza'],descampado:['solar','plaza'],solar:['descampado','plaza'],pista:['plaza'],barra:['plaza'],reservado:['plaza'],cruce:['plaza'],gasolinera:['plaza'],anden:['plaza'],chatarreria:['solar'],calzada_y:['aparcamiento'],aparcamiento:['calzada_y'],portal_x:['portal_local'],portal_local:['portal_x'],canina:['parque'],estanque:['parque'],obra:['calzada'],caseta:['plaza'],entrada:['plaza'],skate:['plaza']};
+let DISTRITOS=[
  {id:'estacion',lugar:'estacion',ids:['36.10-B','37.2-A','37.2-B','36.6-A','37.4-B','36.5-A','36.5-B','37.17-A','37.17-B','36.8-B','36.11-B','37.14-A','37.7-B','S-37.2','S-36.5','S-37.6','S-36.14'],seed:5101},
  {id:'rio',lugar:'rio',ids:['36.10-A','36.6-B','37.4-A','36.5-C','37.16-A','37.16-B','37.6-A','36.3-A','36.8-A','36.11-A','37.5-B','36.18-B','S-37.4','S-37.16','S-37.17','S-36.8','S-37.15'],seed:7203},
  {id:'hospital',lugar:'hospital',ids:['35.4-A','35.4-B','37.6-B','36.3-B','36.16-A','36.16-B','37.13-A','37.13-B','36.18-A','37.5-A','S-36.3','S-36.16','S-36.11','S-36.18'],seed:9307},
@@ -1100,7 +1111,11 @@ function setM(m){st.m=m;render();showPanel()}   /* la selección se mantiene ent
 document.getElementById('t').addEventListener('input',e=>setM(+e.target.value));
 document.getElementById('tlab').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setM(+b.dataset.m)});
 document.addEventListener('keydown',e=>{if(document.querySelector('.ov.show'))return;if(e.key==='ArrowRight'&&st.m<2)setM(st.m+1);if(e.key==='ArrowLeft'&&st.m>0)setM(st.m-1);if(e.key==='Escape'){st.sel=null;render();showPanel()}});
-function pendientes(did){const D=DISTRITOS.find(d=>d.id===did),p=progs[did];return D.ids.length-p.res.length-p.quem.length}
+/* v0.20: solo cuentan los casos de los DLC activos. */
+const idsAct=D=>{const A=leyesActivas();return D.ids.filter(i=>{const v=VBY[i];return v&&vActiva(v,A)})};
+function pendientes(did){const D=DISTRITOS.find(d=>d.id===did),p=progs[did],c=new Set([...p.res,...p.quem]);return idsAct(D).filter(i=>!c.has(i)).length}
+/* v0.20: un escenario con menos de PASA infracciones activas se supera resolviéndolas todas. */
+const pasaDe=did=>{const D=DISTRITOS.find(d=>d.id===did);return Math.max(1,Math.min(PASA,idsAct(D).filter(i=>!i.startsWith('S-')).length))};
 const hallRes=did=>progs[did].res.filter(id=>!id.startsWith('S-')).length;
 /* v0.13 (decisión 18): lugares ya dibujados que aún no tienen casos. Se ven en la Comisaría y no se pueden patrullar. */
 /* v0.14-0.15 (decisión 20): seis barrios de cuatro escenarios y la comisaría, en el mapa de la ciudad. */
@@ -1115,12 +1130,12 @@ const COMISARIA={id:'comisaria',nombre:'Comisaría',z:[10.4,12,9,12],desc:'Tu ba
 /* v0.15 (decisión 20): estrellas por hitos, calculadas a partir del progreso (no se guardan aparte, así que la
    sincronización ya las lleva). Por escenario: una al superarlo y otra al completarlo (nada pendiente y ningún fallo
    suyo en la cola). Por barrio: una más al vencer al jefe (todavía no existe). */
-const distOf=lid=>DISTRITOS.find(d=>d.lugar===lid);
+const distOf=lid=>DISTRITOS.find(d=>d.lugar===lid&&idsAct(d).length);
 function estrellasLugar(lid){const D=distOf(lid);if(!D)return 0;const p=progs[D.id],cola=load(KC,[]);
- return (p.sup?1:0)+(pendientes(D.id)===0&&!cola.some(c=>c.o!=='rep'&&D.ids.includes(c.vid))?1:0)/* v0.17: un fallo del repaso va a la cola pero no quita estrellas */}
+ return (p.sup?1:0)+(pendientes(D.id)===0&&!cola.some(c=>c.o!=='rep'&&idsAct(D).includes(c.vid))?1:0)/* v0.17: un fallo del repaso va a la cola pero no quita estrellas */}
 const lugaresDe=bid=>Object.keys(LUGARES).filter(k=>LUGARES[k].barrio===bid).sort((a,b)=>!distOf(a)-!distOf(b));/* primero los que tienen casos */
 function estrellasBarrio(bid){const L=lugaresDe(bid);return {n:L.reduce((a,l)=>a+estrellasLugar(l),0),max:L.length*2+1}}
-const casosBarrio=bid=>lugaresDe(bid).reduce((a,l)=>{const D=distOf(l);return a+(D?D.ids.length:0)},0);
+const casosBarrio=bid=>lugaresDe(bid).reduce((a,l)=>{const D=distOf(l);return a+(D?idsAct(D).length:0)},0);
 const estrellasTxt=(n,max)=>`<span class="stars" aria-label="${n} de ${max} estrellas">${'★'.repeat(n)}<span class="e">${'☆'.repeat(max-n)}</span></span>`;
 /* ---------- v0.15: mapa de la ciudad ---------- */
 /* La imagen del mapa sigue el plano de zonas de herramientas/mapa (rejilla u,v de 0 a 12). Cada barrio es una capa
@@ -1179,7 +1194,7 @@ function barrio(bid){const b=BARRIOS.find(x=>x.id===bid),e=estrellasBarrio(bid);
   const img=`<img src="${l.fondo}" alt="" loading="lazy"${l.noche?` style="filter:${FILTRO_NOCHE}"`:''}>`;
   if(!D)return `<figure class="obra">${img}<figcaption>${esc(l.nombre)}<span>Turno de ${esc(l.turno)}</span></figcaption></figure>`;
   const p=progs[D.id],pend=pendientes(D.id);
-  return `<figure>${img}<figcaption>${esc(l.nombre)}<span>Turno de ${esc(l.turno)}</span>${estrellasTxt(estrellasLugar(lid),2)}<span>${p.sup?'<b>Superado.</b> ':`Para superarlo: ${PASA} infracciones bien resueltas (llevas ${hallRes(D.id)}). `}${pend>0?`Quedan ${pend} pendientes.`:'Nada pendiente.'}</span><button class="btn" data-go="${D.id}">Patrullar</button></figcaption></figure>`};
+  return `<figure>${img}<figcaption>${esc(l.nombre)}<span>Turno de ${esc(l.turno)}</span>${estrellasTxt(estrellasLugar(lid),2)}<span>${p.sup?'<b>Superado.</b> ':`Para superarlo: ${pasaDe(D.id)} infracciones bien resueltas (llevas ${hallRes(D.id)}). `}${pend>0?`Quedan ${pend} pendientes.`:'Nada pendiente.'}</span><button class="btn" data-go="${D.id}">Patrullar</button></figcaption></figure>`};
  const sup=lugaresDe(bid).filter(l=>{const D=distOf(l);return D&&progs[D.id].sup}).length,nl=lugaresDe(bid).length;
  document.getElementById('menuBody').innerHTML=`<div class="bar"><button class="opt" id="toMap">← Mapa</button></div><h2>${esc(b.nombre)}</h2><p>${esc(b.desc)}</p><p>${estrellasTxt(e.n,e.max)}</p>
  <div class="esc">${lugaresDe(bid).map(tarj).join('')}</div>
@@ -1259,12 +1274,14 @@ function perFin(res){if(per.fin)return;per.fin=res;
 /* Volver de una patrulla: al barrio del escenario; de un rescate, a la comisaría. */
 const volver=()=>st&&st.mis.tipo==='distrito'?barrio(st.mis.lug.barrio):st&&st.mis.tipo==='repaso'?academia():comisaria();
 function comisaria(){if(!load(KAV,false))return aviso(comisaria);const cola=load(KC,[]);document.getElementById('city').classList.remove('show');
- document.getElementById('menuBody').innerHTML=`<div class="bar"><button class="opt" id="toMap">← Mapa</button></div><h2>Comisaría</h2><p>${esc(COMISARIA.desc)}</p><div class="mis"><h3>Misión de rescate</h3><p>${cola.length?`Tu compañero está retenido por <strong>${cola.length} ${cola.length===1?'fallo':'fallos'}</strong>: ${cola.map(c=>esc(c.t)).join(' · ')}. Vuelven con otra escena.`:'Cola vacía: no hay nadie a quien rescatar.'}</p><button class="btn${cola.length?'':' ghost'}" id="goR"${cola.length?'':' disabled'}>Salir al rescate</button></div><div class="mis"><h3>Academia</h3><p>Repaso de lo ya visto, en láminas nuevas. Sin estrellas.</p><button class="btn ghost" id="goAca">Ir a la academia</button></div>
- <details><summary>Cómo se juega</summary><ul><li>Tres pases: muévete entre ellos con el deslizador. Si seleccionas a alguien y cambias de pase, su rastro aparece en rojo.</li><li>Investiga a quien quieras, sin límite: la ficha te da lo que se oye, se ve o dice la central.</li><li>Sello de infracción → expediente. Sello «sin infracción LOPSC» → para lo que parece y no es.</li><li>Un hecho instantáneo se sella en el pase en que ocurre.</li><li>Puedes cerrar el servicio cuando quieras, con un solo caso: la corrección llega al cerrar. Para superar un distrito hacen falta ${PASA} infracciones bien resueltas, sumando patrullas; los señuelos no cuentan.</li><li>«← Volver» abandona la patrulla sin corregir nada.</li></ul></details>
+ document.getElementById('menuBody').innerHTML=`<div class="bar"><button class="opt" id="toMap">← Mapa</button></div><h2>Comisaría</h2><p>${esc(COMISARIA.desc)}</p><div class="mis"><h3>Misión de rescate</h3><p>${cola.length?`Tu compañero está retenido por <strong>${cola.length} ${cola.length===1?'fallo':'fallos'}</strong>: ${cola.map(c=>esc(c.t)).join(' · ')}. Vuelven con otra escena.`:'Cola vacía: no hay nadie a quien rescatar.'}</p><button class="btn${cola.length?'':' ghost'}" id="goR"${cola.length?'':' disabled'}>Salir al rescate</button></div><div class="mis"><h3>DLC</h3><p>Marca las normas que quieres repasar. Solo salen los casos de las activas.</p><div class="dlcs">${LEYES.map(l=>`<label class="dlc"><input type="checkbox" data-ley="${l}"${leyesActivas().has(l)?' checked':''}> ${esc(DLCS[l].ley.nombre)} <span class="hint">(${VIN.filter(v=>v.ley===l).length})</span></label>`).join('')}</div></div><div class="mis"><h3>Academia</h3><p>Repaso de lo ya visto, en láminas nuevas. Sin estrellas.</p><button class="btn ghost" id="goAca">Ir a la academia</button></div>
+ <details><summary>Cómo se juega</summary><ul><li>Tres pases: muévete entre ellos con el deslizador. Si seleccionas a alguien y cambias de pase, su rastro aparece en rojo.</li><li>Investiga a quien quieras, sin límite: la ficha te da lo que se oye, se ve o dice la central.</li><li>Sello de infracción → expediente. Sello «sin infracción» → para lo que parece y no es.</li><li>Un hecho instantáneo se sella en el pase en que ocurre.</li><li>Puedes cerrar el servicio cuando quieras, con un solo caso: la corrección llega al cerrar. Para superar un escenario hacen falta ${PASA} infracciones bien resueltas (o todas, si tiene menos), sumando patrullas; los señuelos no cuentan.</li><li>En la Comisaría eliges qué DLC están activos: solo salen sus casos. Con más de uno, el expediente empieza por «¿Qué norma?».</li><li>«← Volver» abandona la patrulla sin corregir nada.</li></ul></details>
  <div class="foot"><button class="opt" id="goSync">Sincronizar con otro dispositivo</button><button class="opt" id="goAviso">Aviso</button><button class="opt" id="wipe">Borrar todo el progreso</button><button class="opt" id="goUpd">Buscar actualizaciones</button><span class="ver">${esc(self.APP_NAME||'')} <span class="vnum">${self.APP_VER?'v'+esc(self.APP_VER):''}</span> · © 2026 ${esc(self.APP_AUTHOR||'')} · CC BY-NC 4.0</span></div>`;
  document.getElementById('toMap').onclick=mapa;document.getElementById('goAca').onclick=academia;document.getElementById('goSync').onclick=syncView;document.getElementById('goUpd').onclick=buscarUpd;document.getElementById('goAviso').onclick=()=>aviso(comisaria);
  document.getElementById('menu').classList.add('show');document.getElementById('menuBody').scrollTop=0;
  if(cola.length)document.getElementById('goR').onclick=()=>start('rescate');
+ document.querySelectorAll('.dlc input').forEach(cb=>cb.onchange=()=>{const A=[...document.querySelectorAll('.dlc input:checked')].map(x=>x.dataset.ley);
+  if(!A.length){cb.checked=true;toast('Deja al menos un DLC activo');return}save(KLEY,A);toast(A.length+' DLC activos')});
  document.getElementById('wipe').onclick=()=>{DISTRITOS.forEach(d=>{progs[d.id]={res:[],quem:[],sup:false};save(KP(d.id),progs[d.id])});save(KC,[]);comisaria();toast('Progreso y cola borrados')}}
 /* v0.10: fondos ilustrados (decisión 16). Si el lugar tiene `fondo`, la imagen sustituye al suelo, los edificios y el
    mobiliario, que ya vienen dibujados en ella. Encima solo se conservan los rótulos de texto del lugar (las IA de imagen
@@ -1286,7 +1303,10 @@ document.getElementById('cfmNo').onclick=()=>document.getElementById('cfm').clas
 document.getElementById('cfmYes').onclick=()=>{document.getElementById('cfm').classList.remove('show');closeService()};
 
 /* ---------- resolución ---------- */
-const cite=(c,D)=>`<blockquote><b>Art. ${esc(c.replace(/#.*/,''))}${c.includes('#')?' (párrafo '+c.split('#')[1]+')':''}${D&&D.ley&&LEYES.length>1?' '+esc(D.ley.nombre):''}</b>${esc(D.citas[c])}</blockquote>`;
+/* v0.20: una cita puede ser de otra norma («bebidas:7», «potestad:10»): se nombra esa norma. */
+const NORMAS={potestad:'Ordenanza de Potestad Sancionadora',miau:'Ordenanza de Intervención Urbanística',cp:'Código Penal'};
+const cite=(c,D)=>{const m=c.match(/^([a-z]+):(.*)$/),art=(m?m[2]:c).replace(/#.*/,''),nom=m?(DLCS[m[1]]?DLCS[m[1]].ley.nombre:NORMAS[m[1]]||m[1]):(D&&D.ley&&LEYES.length>1?D.ley.nombre:'');
+ return `<blockquote><b>Art. ${esc(art)}${c.includes('#')?' (párrafo '+c.split('#')[1]+')':''}${nom?' '+esc(nom):''}</b>${esc(D.citas[c])}</blockquote>`};
 function rowsFor(v,e){const r=[];const ya=x=>x==null?'—':x,D=dlcDe(v),X=D.expediente;
  if(multiLey())r.push(['Norma',ya(e.ley&&DLCS[e.ley].ley.nombre),D.ley.nombre,e.ley===v.ley]);
  const XE=e.ley&&DLCS[e.ley]?DLCS[e.ley].expediente:X;
@@ -1313,12 +1333,12 @@ function closeService(){
   const tt=v.beats[v.acto??0];
   return `<div class="rc"><h4>${esc(tt.length>80?tt.slice(0,78)+'…':tt)} ${chip}</h4><p class="hint">Art. ${v.regla} · sellado a las ${H(e.m)}</p>${body}<p class="why">${esc(v.why)}</p>${(v._c||[]).map(c=>cite(c,dlcDe(v))).join('')}</div>`};
  let cola=load(KC,[]);const limpiados=[];const p=prog();
- if(p){ok.forEach(k=>{if(!p.res.includes(k))p.res.push(k)});ko.forEach(k=>{if(!p.quem.includes(k))p.quem.push(k)});if(hallRes(st.mis.did)>=PASA)p.sup=true;save(KP(st.mis.did),p)}
+ if(p){ok.forEach(k=>{if(!p.res.includes(k))p.res.push(k)});ko.forEach(k=>{if(!p.quem.includes(k))p.quem.push(k)});if(hallRes(st.mis.did)>=pasaDe(st.mis.did))p.sup=true;save(KP(st.mis.did),p)}
  else if(st.mis.tipo==='rescate')ok.forEach(k=>{const v=plOf(k).v;const antes=cola.length;cola=cola.filter(c=>!(c.regla===v.regla&&c.tipo===v.tipo));if(cola.length<antes)limpiados.push('art. '+v.regla+(v.tipo==='senuelo'?' (señuelo)':''))});
  ko.forEach(k=>{const v=plOf(k).v;if(!cola.some(c=>c.vid===v.id))cola.push({regla:v.regla,tipo:v.tipo,vid:v.id,t:'Art. '+v.regla+(v.tipo==='senuelo'?' (señuelo)':''),...(st.mis.tipo==='repaso'?{o:'rep'}:{})})});
  save(KC,cola);
  let s=`<h2>Servicio cerrado · ${esc(st.mis.nombre)}</h2>`;
- if(p){const pend=pendientes(st.mis.did);s+=p.sup?`<p><strong>Distrito superado.</strong> ${pend?`Quedan <strong>${pend} pendientes</strong>.`:'No queda nada por descubrir.'}</p>`:`<p>Distrito <strong>no superado</strong>: llevas ${hallRes(st.mis.did)} de las ${PASA} infracciones bien resueltas que hacen falta. Quedan <strong>${pend} pendientes</strong>.</p>`}
+ if(p){const pend=pendientes(st.mis.did);s+=p.sup?`<p><strong>Distrito superado.</strong> ${pend?`Quedan <strong>${pend} pendientes</strong>.`:'No queda nada por descubrir.'}</p>`:`<p>Distrito <strong>no superado</strong>: llevas ${hallRes(st.mis.did)} de las ${pasaDe(st.mis.did)} infracciones bien resueltas que hacen falta. Quedan <strong>${pend} pendientes</strong>.</p>`}
  else if(st.mis.tipo==='repaso')s+=`<p><strong>Repaso.</strong> No da estrellas ni saca nada de la cola; ${ko.length?'lo fallado ha ido a la cola de rescate.':'no has fallado nada.'}</p>`;
  else s+=limpiados.length?`<p><strong>Rescate:</strong> sale de la cola ${limpiados.join(', ')}.</p>`:`<p>Rescate sin éxito: la cola sigue igual o crece.</p>`;
  if(ok.length)s+=`<div class="sec">Aciertos de este servicio</div>`+ok.map(card).join('');
@@ -1389,8 +1409,13 @@ const cargaJSON=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u+': '+r.status);r
 cargaJSON('dlc/index.json').then(ix=>Promise.all(ix.paquetes.map(f=>cargaJSON('dlc/'+f)))).then(ps=>{
  const ids=new Set();
  ps.forEach(d=>{const l=d.ley.id;DLCS[l]=d;LEYES.push(l);
-  d.vinetas.forEach(v=>{if(ids.has(v.id)){console.warn('Viñeta repetida entre paquetes:',v.id);return}ids.add(v.id);v.ley=l;if(!v.leyes)v.leyes=[l];VIN.push(v)})});
- document.getElementById('dlcInfo').textContent=ps.map(d=>`DLC ${d.paquete} · lotes ${d.lote}`).join(' + ')+` · ${VIN.length} viñetas`;
+  d.vinetas.forEach(v=>{if(ids.has(v.id)){console.warn('Viñeta repetida entre paquetes:',v.id);return}ids.add(v.id);v.ley=l;if(!v.leyes)v.leyes=[l];VIN.push(v);VBY[v.id]=v})});
+ /* v0.20: los escenarios que no estaban en DISTRITOS se abren con los casos que traen los DLC (campo «distrito»). */
+ VIN.forEach(v=>{const lid=v.distrito;if(!lid||!LUGARES[lid])return;let D=DISTRITOS.find(d=>d.lugar===lid);
+  if(!D){D={id:lid,lugar:lid,ids:[],seed:1000+[...lid].reduce((a,ch)=>a*31+ch.charCodeAt(0)&0xffff,7)};DISTRITOS.push(D)}
+  if(!DISTRITOS.some(d=>d.ids.includes(v.id)))D.ids.push(v.id)});
+ DISTRITOS.forEach(d=>{if(!progs[d.id])progs[d.id]=load(KP(d.id),{res:[],quem:[],sup:false})});
+ document.getElementById('dlcInfo').textContent=`${ps.length} DLC · ${VIN.length} viñetas (actívalos en la Comisaría)`;
  start('distrito','estacion');
  document.getElementById('tAut').textContent=self.APP_AUTHOR||'sdruste-dot';const go=document.getElementById('goStart');go.disabled=false;go.onclick=()=>{document.getElementById('title').classList.add('off');mapa()}})
  .catch(err=>{document.getElementById('title').classList.add('off');document.getElementById('menuBody').innerHTML='<h2>No se pudo cargar el paquete</h2><p>'+esc(err.message)+'</p>';document.getElementById('menu').classList.add('show')});

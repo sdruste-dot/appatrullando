@@ -4,10 +4,10 @@
    «Hay una versión nueva»; al aceptarla, se activa y se recarga.
    LA VERSIÓN VIVE AQUÍ, y solo aquí: el navegador solo detecta una versión nueva si cambia
    este archivo, así que cada publicación tiene que cambiar esta línea. */
-const VER = '0.19.0';
+const VER = '0.20.0';
 const CACHE = 'appatrullando-' + VER;
 const ASSETS = [
-  './', 'index.html', 'engine.js', 'version.js', 'dlc/index.json', 'dlc/lopsc.json', 'manifest.webmanifest',
+  './', 'index.html', 'engine.js', 'version.js', 'dlc/index.json', 'dlc/lopsc.json', 'dlc/civica.json', 'dlc/bebidas.json', 'dlc/ruidos.json', 'dlc/limpieza.json', 'dlc/zonasverdes.json', 'dlc/terrazas.json', 'dlc/venta.json', 'dlc/espectaculos.json', 'dlc/urbanismo.json', 'manifest.webmanifest',
   'fonts/archivo-latin-400-normal.woff2', 'fonts/archivo-latin-600-normal.woff2', 'fonts/archivo-latin-800-normal.woff2',
   'fonts/archivo-narrow-latin-500-normal.woff2', 'fonts/archivo-narrow-latin-700-normal.woff2',
   'fondos/titulo.jpg', 'fondos/mapa/base.jpg','fondos/mapa/parque_norte_g.webp','fondos/mapa/parque_norte_c.webp','fondos/mapa/parque_norte_s.webp','fondos/mapa/extrarradio_g.webp','fondos/mapa/extrarradio_c.webp','fondos/mapa/extrarradio_s.webp','fondos/mapa/ribera_g.webp','fondos/mapa/ribera_c.webp','fondos/mapa/ribera_s.webp','fondos/mapa/ensanche_g.webp','fondos/mapa/ensanche_c.webp','fondos/mapa/ensanche_s.webp','fondos/mapa/barrio_nuevo_g.webp','fondos/mapa/barrio_nuevo_c.webp','fondos/mapa/barrio_nuevo_s.webp','fondos/mapa/casco_g.webp','fondos/mapa/casco_c.webp','fondos/mapa/casco_s.webp','fondos/mapa/comisaria_g.webp','fondos/mapa/comisaria_c.webp','fondos/mapa/comisaria_s.webp', 'fondos/puente.jpg','fondos/residuos.jpg','fondos/estadio.jpg','fondos/feria.jpg','fondos/parque.jpg','fondos/piscina.jpg','fondos/obras_calle.jpg','fondos/garaje.jpg','fondos/esquina.jpg','fondos/avenida.jpg','fondos/comisaria.jpg','fondos/hospital.jpg',
